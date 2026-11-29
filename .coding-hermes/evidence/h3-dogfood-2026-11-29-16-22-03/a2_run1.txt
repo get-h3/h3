@@ -1,0 +1,15 @@
+Target health: version=1.0.0 uptime_seconds=3 active_sessions=0
+
+H3 Compliance Test Battery v0.2.0
+Target: http://localhost:9293
+Transport: REST
+
+  Health & Protocol                   7/7  ✅ PASSED
+  Process Basic Flows                 8/8  ✅ PASSED
+  Decision Types                      6/6  ✅ PASSED
+  Result Handling                     7/7  ✅ PASSED
+  Error & Edge Cases                  15/15  ✅ PASSED
+  Stress & Performance                5/5  ✅ PASSED
+  TOTAL                               48/48  PASSED
+  Duration                            11.70s
+  Latency p50/p95                     43.04ms / 1688.10ms

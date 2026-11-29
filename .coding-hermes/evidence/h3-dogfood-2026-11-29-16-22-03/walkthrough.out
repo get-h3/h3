@@ -1,0 +1,25 @@
+=== 1. GET /v1/health ===
+{"status":"ok","version":"1.0.0","transport":"rest","protocol_version":"1.0","uptime_seconds":726,"active_sessions":99,"capabilities":["text"]}
+
+=== 2. POST /v1/process (doc line 194-195 body) ===
+{"decision":"text","decision_id":"echo-001","text":{"content":"Echo: hello from the integration guide","finished":true}}
+
+=== 3. POST /v1/result (doc line 204) ===
+{"decision":"end","decision_id":"echo-end","end":{"reason":"task_complete","summary":"Echo conversation complete"}}
+
+=== 4. GET /v1/sessions/s_walkthrough_01 (doc line 203) ===
+{"session_id":"s_walkthrough_01","started_at":"2026-11-29T11:46:29-05:00","last_active":"2026-11-29T11:46:29-05:00","turn_count":2,"status":"completed","current_decision":"echo-end","current_decision_type":"end"}
+
+=== 5. DELETE /v1/sessions/s_walkthrough_01 (doc line 211) ===
+{"terminated":true,"session_id":"s_walkthrough_01"}
+
+=== 6. GET unknown session (doc line 216: expects 404 + SESSION_NOT_FOUND) ===
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+Date: Sun, 29 Nov 2026 16:46:29 GMT
+Content-Length: 86
+
+{"error":{"code":"SESSION_NOT_FOUND","message":"session not found: no-such-session"}}
+
+=== 7. GET deleted session (doc says same 404) ===
+deleted_session_http=404

@@ -1,0 +1,27 @@
+h3 dogfood run 20 — tick h3-dogfood-2026-11-29-16-22-03 — wall-clock measurements
+host: cube (Linux 7.0.0-43-generic), /usr/bin/python3 = 3.14.4, go toolchain present
+tested product commit: /home/kara/get-h3/h3 @ 4fcdcd8 (origin/main, parity 0 0)
+sdk-go: fresh `git clone --depth 1 https://github.com/get-h3/sdk-go` this tick
+
+install (clean venv, PyPI):
+  python3 -m venv .venv               1.81 s   (venv rule 1)
+  python3 -m venv .venv              2.39 s   (venv rule 2)
+  pip install hermes-h3-shim          2.97 s   (pip HTTP cache WARM from a prior install this tick; a cold PyPI fetch adds download time — disclosed, not measured)
+  pip show hermes-h3-shim    -> Version: 0.2.0
+  h3-test --version          -> h3-test 0.2.0          (0.32 s)
+
+reference harness build:
+  git clone --depth 1 sdk-go          1.03 s
+  go build -o echo .                  1.18 s
+
+headline operation = `h3-test --endpoint <harness>` (48-check compliance battery, the product's own verification op):
+  vs sdk-go echo :9191, first run     0.75 s wall  (battery-reported duration 0.42 s, exit 0, 48/48)
+  vs sdk-go echo :9192, warm run 1    0.54 s wall
+  vs sdk-go echo :9192, warm run 2    0.51 s wall
+  latency reported by battery p50/p95  1.45 ms / 56.67 ms
+  vs independent stdlib harness :9293 11.70 s wall (p50 43.04 ms) — the harness's own delayed-ACK/Nagle
+                                      artifact (ThreadingHTTPServer, no TCP_NODELAY), NOT an h3 cost;
+                                      noted so the number is not misread as product latency.
+
+verdict on performance: nothing here is slow enough for a user to notice (install <5 s, battery <1 s).
+No PERF row filed and no profiler run — a win nobody can feel is not a finding.

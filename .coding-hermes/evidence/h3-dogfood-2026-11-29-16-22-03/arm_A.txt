@@ -1,0 +1,22 @@
+===== ARM A-fresh (port 9192) =====
+-- health --
+{"status":"ok","version":"1.0.0","transport":"rest","protocol_version":"1.0","uptime_seconds":6,"active_sessions":0,"capabilities":["text"]}
+
+-- process --
+{"decision":"text","decision_id":"echo-001","text":{"content":"Echo: hello from the integration guide","finished":true}}
+
+-- result #1 (doc expects decision text echo-002) --
+{"decision":"text","decision_id":"echo-002","text":{"content":"Result received: echo-001","finished":true}}
+
+-- session GET (doc expects status=active, current_decision=echo-002) --
+{"session_id":"s_walk_A-fresh","started_at":"2026-11-29T11:46:59-05:00","last_active":"2026-11-29T11:46:59-05:00","turn_count":2,"status":"active","current_decision":"echo-002","current_decision_type":"text"}
+
+-- result #2 --
+{"decision":"end","decision_id":"echo-end","end":{"reason":"task_complete","summary":"Echo conversation complete"}}
+
+-- second, independent session: does it inherit the counter? --
+{"decision":"text","decision_id":"echo-001","text":{"content":"Echo: second session first turn","finished":true}}
+
+-- second session result #1 (fresh session, first-ever result for it) --
+{"decision":"end","decision_id":"echo-end","end":{"reason":"task_complete","summary":"Echo conversation complete"}}
+
