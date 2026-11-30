@@ -1051,3 +1051,31 @@ tasks:
   status: complete
   created_at: '2026-11-26T03:32:27.367739+00:00'
   completed_at: '2026-11-26T04:31:10.980501+00:00'
+- id: DOC-30-R2
+  title: docs/integration.md minimal Decision example must teach a payload its own
+    battery passes
+  criteria:
+  - docs/integration.md section 3 Minimal text decision example at approximately line
+    105 carries a top-level history key (or the field list directly above names history
+    as required on every Decision returned by /v1/process, citing test_2_8 and section
+    5.1); the section 4.1 process response sample at approximately lines 190-200 either
+    shows the history key or carries a one-line caveat that the Go encoder omits an
+    empty history; a harness copied verbatim from the post-fix section 3 example served
+    on 127.0.0.1:9191 passes h3-test --endpoint http://127.0.0.1:9191 --json --expect-fresh
+    with exit 0 and JSON reporting process_preserves_history passing; make verify-docs
+    exits 0.
+  status: complete
+  created_at: '2026-11-30T07:54:33.928065+00:00'
+  completed_at: '2026-11-30T08:46:31.876953+00:00'
+- id: REVIEW-H3-003
+  title: repair DuckBrain tick-chain holes 576-578 and board event continuity on the
+    umbrella board
+  criteria:
+  - After closeout, ticks 576, 577 and 578 each have a /tick/<N> record in the h3
+    DuckBrain namespace and a tick_number-stamped event row in .coding-hermes/board/events.jsonl;
+    the records are reconstructed from each tick's own git commits and published events,
+    labeled BACKFILL with source references, without fabricating content; make verify
+    exits 0 with check-duckbrain-tick-chain and verify-board-header both PASS; the
+    repair path is disclosed in the tick event.
+  status: in_progress
+  created_at: '2026-11-30T07:54:34.653786+00:00'
