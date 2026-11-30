@@ -78,6 +78,29 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
+      # INT-CI-40 — deploy-pages resolves the artifact BY NAME inside the run. A
+      # re-run of a failed deploy job uploads a SECOND artifact named
+      # github-pages (run 46386395881 held ids 178848 + 178849) and the action
+      # cannot disambiguate, so every retry fails forever. Delete same-named
+      # artifacts from earlier attempts of THIS run before uploading, so
+      # re-runs self-heal.
+      - name: Remove github-pages artifacts from earlier attempts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages&per_page=100" \
+            --jq '.artifacts[].id')
+          if [ -z "$ids" ]; then
+            echo "0 github-pages artifact(s) removed (nothing stale)"
+            exit 0
+          fi
+          n=0
+          for id in $ids; do
+            gh api --method DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+            echo "removed stale artifact id $id"
+            n=$((n + 1))
+          done
+          echo "$n github-pages artifact(s) removed"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -88,6 +111,9 @@ jobs:
       # "Found 0 artifact(s)" ~0.45s after "Artifact github-pages has been
       # successfully uploaded". Poll the artifacts API until the name is visible
       # before deploying (observed race window was sub-second; 60s is generous).
+      # INT-CI-40: visibility alone is not enough — the count must be EXACTLY 1.
+      # A second github-pages artifact left by an earlier attempt (see the
+      # removal step above) must fail loudly here instead of reaching deploy.
       - name: Wait for artifact visibility
         env:
           GH_TOKEN: ${{ github.token }}
@@ -96,10 +122,17 @@ jobs:
             count=$(curl -sf -H "Authorization: Bearer $GH_TOKEN" \
               "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" \
               | jq -r '.total_count // 0')
-            [ "$count" -ge 1 ] && echo "artifact visible after $i poll(s)" && exit 0
+            [ -z "$count" ] && count=0
+            if [ "$count" -eq 1 ]; then
+              echo "artifact visible (exactly 1) after $i poll(s)"
+              exit 0
+            fi
+            if [ "$count" -gt 1 ]; then
+              echo "FAIL: found $count github-pages artifacts in this run (expected exactly 1)"; exit 1
+            fi
             sleep 5
           done
-          echo "github-pages artifact not visible after 60s"; exit 1
+          echo "FAIL: github-pages artifact not visible after 60s (final count: ${count:-0}, expected exactly 1)"; exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
