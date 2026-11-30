@@ -121,7 +121,8 @@ h3-test --endpoint http://127.0.0.1:9291   # 48/48, exit 0 (local go1.26.5)
 mkdir tsconsumer && cd tsconsumer && npm init -y && npm pkg set type=module
 npm install github:get-h3/sdk-typescript   # prepare script builds dist/ (5-16s)
 npm i @hono/node-server && npm i -D @types/node typescript
-# harness per README Quickstart + Partial turns + Serving sections, then:
+# harness per the sdk-typescript README (github.com/get-h3/sdk-typescript):
+# Quickstart + Partial turns + Serving sections, then:
 npx tsc -p . && PORT=9292 node harness.ts &
 h3-test --endpoint http://127.0.0.1:9292   # 48/48, exit 0 (Node v22.22.3)
 # tsc consumers NEED tsconfig with "types": ["node"] — bare `tsc file.ts`
