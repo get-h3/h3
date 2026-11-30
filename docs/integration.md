@@ -108,9 +108,18 @@ Minimal text decision:
 {
   "decision": "text",
   "decision_id": "194854c3-ac0d-4f67-96a9-9a0a1c359597",
+  "history": [{"role": "user", "content": "Deploy the auth endpoint to staging"}],
   "text": {"content": "Found the issue in auth.go:142 — missing JWT expiry check.", "finished": false}
 }
 ```
+
+`history` is part of every decision, not just text: echo the request's
+`context.history` back (plus the turn you just appended) and never return a
+shorter list. An **absent** `history` reads as `[]` and fails the battery's
+`test_2_8_process_preserves_history` check — `history` is optional in the JSON
+Schema but required in practice (§5.1). Provenance is on the decision, not on the
+request: a harness that omits `history` here passes a hand-rolled curl test and
+still scores 46/48.
 
 ## 4. Step 3 — wire the session loop
 
@@ -192,8 +201,16 @@ First turn (`POST /v1/process`) — carries the user message and returns a
 curl -s -X POST http://localhost:9191/v1/process \
   -H 'Content-Type: application/json' \
   -d '{"session_id":"s_walkthrough_01","message":{"role":"user","content":"hello from the integration guide","timestamp":"2026-09-18T14:00:00Z"},"identity":{"platform":"cli","chat_id":"local"},"context":{"history":[],"tools":[],"models":[],"config":{"max_iterations":50,"timeout_seconds":600},"session_state":{"turn_count":0,"total_tool_calls":0,"total_llm_calls":0,"cost_so_far":0,"started_at":"2026-09-18T14:00:00Z"}}}'
-{"decision":"text","decision_id":"echo-001","text":{"content":"Echo: hello from the integration guide","finished":true}}
+{"decision":"text","decision_id":"echo-001","history":[],"text":{"content":"Echo: hello from the integration guide","finished":true}}
 ```
+
+> The Go reference encoder omits `history` from the JSON when the list is empty
+> (`omitempty`), so a live `curl` against `sdk-go/examples/echo` shows no
+> `history` key on a first turn (`context.history` is `[]`). The field is still
+> part of the contract: send a non-empty `context.history` and the same harness
+> returns those entries verbatim (§3); SDKs that validate treat an absent key as
+> `[]`, which is what fails `test_2_8_process_preserves_history` when it is
+> missing on a populated history.
 
 Report the outcome (`POST /v1/result`) — the decision the harness returned is
 keyed by `decision_id`, and the response is itself the next decision:
