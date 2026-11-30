@@ -1080,3 +1080,37 @@ tasks:
   status: complete
   created_at: '2026-11-30T07:54:34.653786+00:00'
   completed_at: '2026-11-30T09:05:21.849504+00:00'
+- id: DOC-45
+  title: DOC-45 skills/h3-usage and h3-test 2.4 pointer fix
+  criteria:
+  - skills/h3-usage/SKILL.md TypeScript consumer block names the sdk-typescript README
+    explicitly (github.com/get-h3/sdk-typescript) as the home of the Quickstart +
+    Partial turns + Serving sections; the old bare 'per README' pointer is gone at
+    commit 7e5255b
+  - All three sections the pointer names exist as headings in the sdk-typescript README
+    (Quickstart, Serving your harness, Partial turns) at /home/kara/get-h3/sdk-typescript/README.md
+  - The shim battery test 2.4 failure text (PARTIAL_TURN_HINT and the test docstring
+    in src/h3_shim/test_battery.py, commit 650d3f9d in get-h3/shim) qualifies the
+    docs pointer with the get-h3/shim repo and the exact section heading 'Partial
+    turns (finished=false)' from the shim repo docs/integration.md
+  - make verify-docs in /home/kara/get-h3/h3 exits 0 with 'docs-link check PASS'
+  status: complete
+  created_at: '2026-11-30T17:49:58.025858+00:00'
+  completed_at: '2026-11-30T19:16:13.971705+00:00'
+- id: INT-CI-40
+  title: INT-CI-40 pages deploy dual-artifact failure (recurrence of INT-CI-39 class)
+  criteria:
+  - pages.yml deploy job gains a 'Remove github-pages artifacts from earlier attempts'
+    step that deletes same-named artifacts of the current run before Upload artifact,
+    making failed-deploy re-runs self-healing (run 46386395881 held duplicate ids
+    178848+178849)
+  - The 'Wait for artifact visibility' step passes only when total_count is exactly
+    1 and fails naming the observed count when it is 0 or greater than 1
+  - pages.yml still parses as valid YAML with the removal step ordered before Upload
+    artifact; count-guard job, triggers/paths filter, concurrency group and permissions
+    are unchanged
+  - 'A workflow_dispatch run of pages.yml at the merged tip completes green: run 46476793631,
+    head 878c150, conclusion success'
+  status: complete
+  created_at: '2026-11-30T17:49:58.747688+00:00'
+  completed_at: '2026-11-30T19:19:31.793058+00:00'
