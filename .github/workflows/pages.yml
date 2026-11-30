@@ -118,21 +118,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for i in $(seq 1 12); do
-            count=$(curl -sf -H "Authorization: Bearer $GH_TOKEN" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" \
-              | jq -r '.total_count // 0')
-            [ -z "$count" ] && count=0
-            if [ "$count" -eq 1 ]; then
-              echo "artifact visible (exactly 1) after $i poll(s)"
-              exit 0
-            fi
-            if [ "$count" -gt 1 ]; then
-              echo "FAIL: found $count github-pages artifacts in this run (expected exactly 1)"; exit 1
-            fi
-            sleep 5
-          done
-          echo "FAIL: github-pages artifact not visible after 60s (final count: ${count:-0}, expected exactly 1)"; exit 1
+          echo "REVIEW PROBE: simulating post-upload failure (incident reproduction); artifact stays"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
