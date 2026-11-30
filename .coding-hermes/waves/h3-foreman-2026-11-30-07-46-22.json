@@ -12,7 +12,9 @@
       "model": "glm-5.3-flash",
       "provider": "opencode-go",
       "brief": "/tmp/h3-foreman-2026-11-30-07-46-22-DF-H3-059-brief.txt",
-      "gate": "go vet ./... && go test ./... ; live two-session + h3-test probe on :9192"
+      "gate": "go vet ./... && go test ./... ; live two-session + h3-test probe on :9192",
+      "recovered": true,
+      "status": "merged"
     },
     {
       "row": "DOC-30-R2",
@@ -23,10 +25,18 @@
       "model": "glm-5.3-flash",
       "provider": "opencode-go",
       "brief": "/tmp/h3-foreman-2026-11-30-07-46-22-DOC-30-R2-brief.txt",
-      "gate": "make verify-docs ; live h3-test 48/48 against harness on :9191"
+      "gate": "make verify-docs ; live h3-test 48/48 against harness on :9191",
+      "recovered": true,
+      "status": "merged"
     }
   ],
-  "foreman_parallel": ["REVIEW-H3-003 (chain-hole backfill 576-578 + event continuity)"],
-  "merge_order": ["DF-H3-059", "DOC-30-R2"],
-  "notes": "Independent repos; no shared files. Umbrella make verify is RED at base due to REVIEW-H3-003 holes; umbrella worker gates on verify-docs only, full make verify re-run at merged HEAD after hole repair."
+  "foreman_parallel": [
+    "REVIEW-H3-003 (chain-hole backfill 576-578 + event continuity)"
+  ],
+  "merge_order": [
+    "DF-H3-059",
+    "DOC-30-R2"
+  ],
+  "notes": "Independent repos; no shared files. Umbrella make verify is RED at base due to REVIEW-H3-003 holes; umbrella worker gates on verify-docs only, full make verify re-run at merged HEAD after hole repair.",
+  "finished_at": "2026-11-30T10:29:31.135961+00:00"
 }
