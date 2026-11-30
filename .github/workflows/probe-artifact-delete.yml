@@ -1,0 +1,45 @@
+name: Review probe - artifact delete permission test
+
+# Mirrors pages.yml's permission set EXACTLY (no actions: write) to test
+# whether the INT-CI-40 removal step's DELETE call can ever succeed at re-run time.
+on:
+  workflow_dispatch
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create artifact named github-pages (stand-in for a stale upload)
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: docs/
+
+      # INT-CI-40 removal step, VERBATIM from pages.yml at 878c150
+      - name: Remove github-pages artifacts from earlier attempts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages&per_page=100" \
+            --jq '.artifacts[].id')
+          if [ -z "$ids" ]; then
+            echo "0 github-pages artifact(s) removed (nothing stale)"
+            exit 0
+          fi
+          n=0
+          for id in $ids; do
+            gh api --method DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+            echo "removed stale artifact id $id"
+            n=$((n + 1))
+          done
+          echo "$n github-pages artifact(s) removed"
+
+      - name: List remaining artifacts
+        run: gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq '{total_count, ids: [.artifacts[].id]}'
