@@ -1064,3 +1064,4 @@
 {"id":1030,"timestamp":"2026-11-30 08:45:44.303835","event_type":"task_completed","task_id":"DF-H3-059","actor":"foreman","detail":"{\"status\":\"complete\"}","tick_number":null}
 {"id":1031,"timestamp":"2026-11-30 08:46:18.997743","event_type":"task_completed","task_id":"DOC-30-R2","actor":"foreman","detail":"{\"status\":\"complete\"}","tick_number":null}
 {"id":1032,"timestamp":"2026-11-30 09:05:06.591846","event_type":"task_completed","task_id":"REVIEW-H3-003","actor":"foreman","detail":"{\"status\":\"complete\"}","tick_number":null}
+{"id":1033,"timestamp":"2026-11-30 17:14:00.982389","event_type":"task_created","task_id":"INT-CI-40","actor":"foreman","detail":"{\"id\":\"INT-CI-40\",\"status\":\"pending\"}","tick_number":null}
