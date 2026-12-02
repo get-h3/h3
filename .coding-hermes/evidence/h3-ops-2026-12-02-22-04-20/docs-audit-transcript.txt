@@ -1,0 +1,931 @@
+h3-docs documentation audit -- frozen probe transcript
+tick: h3-ops-2026-12-02-22-04-20
+target repo: /home/kara/get-h3/h3
+captured (UTC): 2026-12-02T22:48:12Z
+audited tip: c792e9bb19906045d20df6980f1d2997677a0062
+remote default branch: refs/remotes/origin/main
+ahead/behind vs origin: 0	0
+
+=== worktree clean?
+$ git status --porcelain
+?? .coding-hermes/evidence/h3-ops-2026-12-02-22-04-20/
+[rc=0]
+
+=== make verify at tip (the repo's own gate)
+$ make verify 2>&1; echo "__make_verify_exit=$?"
+make verify: docs-link check
+make verify: docs-link check PASS
+make verify: spec-index-vs-files check
+make verify: spec-index-vs-files check PASS
+make verify: compliance-test count guard
+check-test-count: sibling battery agrees (48 tests at /home/kara/get-h3/h3/../shim/src/h3_shim/test_battery.py)
+check-test-count: specs/05 category list sums to 48
+check-test-count: specs/25 region list sums to 48
+check-test-count: specs/25 report summary agrees with 48
+check-test-count: specs/09 region list sums to 48
+check-test-count: PASS — canonical compliance-test count is 48; no stale count literals in current-state docs
+make verify: release tags-table guard (docs/releases.md vs git, DF-H3-44)
+check-tags-table: PASS — docs/releases.md tags table matches all 3 tag(s) at origin [git ls-remote --tags origin]
+make verify: json-fence payload guard
+check-json-fences: ALLOWED (abbreviated) specs/15-Rate-Limiting.md:603 — failing line carries a placeholder token
+                   Expecting value: line 3 column 5 (char 25)
+check-json-fences: ALLOWED (abbreviated) specs/15-Rate-Limiting.md:621 — failing line carries a placeholder token
+                   Expecting property name enclosed in double quotes: line 4 column 3 (char 44)
+check-json-fences: ALLOWED (abbreviated) specs/19-Health-Check-v2.md:214 — failing line carries a placeholder token
+                   Expecting value: line 15 column 14 (char 507)
+check-json-fences: ALLOWED (abbreviated) specs/25-Conformance-Certification.md:225 — failing line carries a placeholder token
+                   Expecting property name enclosed in double quotes: line 3 column 14 (char 32)
+check-json-fences: PASS — 71 json blocks scanned, 4 allowed (abbreviated), 0 failures
+make verify: QA target contract guard (QA-H3-1)
+check-qa-target: origin git@github.com:get-h3/h3.git
+check-qa-target: OK — /home/kara/get-h3/h3 is a valid QA target (git work tree, umbrella markers present)
+check-qa-target: PASS — record cells against this directory; an empty/no-cell result is UNVERIFIED, never a pass.
+make verify: DuckBrain census composition — tick-chain guard + independent walker, verdict-classified (DF-H3-46)
+check-duckbrain-tick-chain: namespace=h3 start=418 source=http://localhost:3000/api/keys?namespace=h3&tree&limit=5000
+tick-chain: tree-paths total=1765 canonical=445 legacy=78 drift-known=3 drift-unknown=0 other=179
+tick-chain: window 418..579 (required, 162 ticks)
+tick-chain: window-basis END=579 = ticks_total 580 - 1 (source: /home/kara/get-h3/h3/.coding-hermes/board/board.jsonl line 1 (ticks_total)); the header counts the in-flight tick, whose record may not be written yet
+tick-chain: window-present 162/162
+tick-chain: holes 0
+tick-chain: beyond-end 1 (canonical keys above the required END; the in-flight tick is not required until the next tick)
+tick-chain: beyond-end-key 580 (/tick/580 present, in flight)
+tick-chain: legacy /project/h3/tick/159../project/h3/tick/427 (78 keys, pre-#418 hub convention — tolerated, non-fatal, bounded <= LEGACY_MAX=427)
+tick-chain: drift-known 3 (allowlist 452,453,464 — #459 backfill twins 452/453 + the #466-backfilled chain-A key 464)
+tick-chain: drift-known-key 453 /project/h3/h3/tick/453
+tick-chain: drift-known-key 452 /project/h3/protocol/tick/452
+tick-chain: drift-known-key 464 /project/h3/tick/464
+tick-chain: drift-unknown 0
+tick-chain: drift-below-start 138 (wrong-shaped keys below START=418 — outside the window, non-fatal)
+tick-chain: other 179 (tick-like keys without a bare tick number — timestamped slugs / supplement notes; non-fatal)
+tick-chain: other-key /foreman/h3/tick/2026-07-18-17-21
+tick-chain: other-key /foreman/h3/tick/2026-07-19-20-36
+tick-chain: other-key /foreman/h3/tick/2026-07-22-04-17
+tick-chain: other-key /foreman/h3/tick/2026-07-26-16-44
+tick-chain: other-key /foreman/h3/tick/2026-07-31-03-12
+tick-chain: other-key /h3/foreman/tick/h3-foreman-2026-10-23-02-20-56
+tick-chain: other-key /h3/tick/h3-2026-11-02-06-12-44
+tick-chain: other-key /h3/tick/h3-foreman-2026-10-28-19-48-03
+tick-chain: other-key /project/h3-shim/tick/252/status
+tick-chain: other-key /project/h3/protocol/tick/2026-09-19-08-01-12
+tick-chain: other-key /project/h3/protocol/tick/2026-09-19-08-41-17
+tick-chain: other-key /project/h3/protocol/tick/2026-09-19-12-08-28
+tick-chain: other-key /project/h3/protocol/tick/2026-09-20T06-58-04-h3-protocol-foreman
+tick-chain: other-key /project/h3/protocol/tick/2026-09-21T23-33-04
+tick-chain: other-key /project/h3/protocol/tick/h3-2026-09-19-20-45-38
+tick-chain: other-key /project/h3/protocol/tick/h3-foreman-2026-10-08-08-59-19
+tick-chain: other-key /project/h3/protocol/tick/h3-protocol-foreman-2026-09-21-01-19-21
+tick-chain: other-key /project/h3/protocol/tick/h3-protocol-foreman-sync-2026-09-20-18-36-13
+tick-chain: other-key /project/h3/protocol/tick/h3-protocol-foreman-sync-2026-09-21-07-52-24
+tick-chain: other-key /project/h3/tick/2026-07-18-17-18
+tick-chain: other-key /project/h3/tick/2026-07-19-13-50
+tick-chain: other-key /project/h3/tick/2026-07-19-bootstrap
+tick-chain: other-key /project/h3/tick/2026-07-20-13-13
+tick-chain: other-key /project/h3/tick/2026-07-21-00-39
+tick-chain: other-key /project/h3/tick/2026-07-21-03-33
+tick-chain: other-key /project/h3/tick/2026-07-21-22-05
+tick-chain: other-key /project/h3/tick/2026-07-23-21-17
+tick-chain: other-key /project/h3/tick/2026-07-24-09-10
+tick-chain: other-key /project/h3/tick/2026-07-24-14-00
+tick-chain: other-key /project/h3/tick/2026-11-18-00-54-47
+tick-chain: other-key /project/h3/tick/386/supplement
+tick-chain: other-key /project/h3/tick/398/supplement
+tick-chain: other-key /project/shim/tick/2026-07-19-10-24
+tick-chain: other-key /project/shim/tick/2026-07-20-12-58
+tick-chain: other-key /project/shim/tick/2026-07-20-14-25
+tick-chain: other-key /project/shim/tick/2026-07-20-14-54
+tick-chain: other-key /project/shim/tick/2026-07-20-15-46
+tick-chain: other-key /project/shim/tick/2026-07-20-18-12
+tick-chain: other-key /project/shim/tick/2026-07-20-22-16
+tick-chain: other-key /project/shim/tick/2026-07-21-00-28
+tick-chain: other-key /project/shim/tick/2026-07-21-16-42
+tick-chain: other-key /project/shim/tick/2026-07-21-20-30
+tick-chain: other-key /project/shim/tick/2026-07-21-22-32
+tick-chain: other-key /project/shim/tick/2026-07-22-02-02
+tick-chain: other-key /project/shim/tick/2026-07-22-06-03
+tick-chain: other-key /project/shim/tick/2026-07-22-08-04
+tick-chain: other-key /project/shim/tick/2026-07-22-10-07
+tick-chain: other-key /project/shim/tick/2026-07-22-13-33
+tick-chain: other-key /project/shim/tick/2026-07-22-16-39
+tick-chain: other-key /project/shim/tick/2026-07-22-17-16
+tick-chain: other-key /project/shim/tick/2026-07-22-20-17
+tick-chain: other-key /project/shim/tick/2026-07-22-20-49
+tick-chain: other-key /project/shim/tick/2026-07-22-21-37
+tick-chain: other-key /project/shim/tick/2026-07-22-22-09
+tick-chain: other-key /project/shim/tick/2026-07-22-22-42
+tick-chain: other-key /project/shim/tick/2026-07-22-23-21
+tick-chain: other-key /project/shim/tick/2026-07-22-23-52
+tick-chain: other-key /project/shim/tick/2026-07-23-00-25
+tick-chain: other-key /project/shim/tick/2026-07-23-01-00
+tick-chain: other-key /project/shim/tick/2026-07-23-01-43
+tick-chain: other-key /project/shim/tick/2026-07-23-02-15
+tick-chain: other-key /project/shim/tick/2026-07-23-02-49
+tick-chain: other-key /project/shim/tick/2026-07-23-03-24
+tick-chain: other-key /project/shim/tick/2026-07-23-03-56
+tick-chain: other-key /project/shim/tick/2026-07-23-04-29
+tick-chain: other-key /project/shim/tick/2026-07-23-05-05
+tick-chain: other-key /project/shim/tick/2026-07-23-05-37
+tick-chain: other-key /project/shim/tick/2026-07-23-06-10
+tick-chain: other-key /project/shim/tick/2026-07-23-07-19
+tick-chain: other-key /project/shim/tick/2026-07-23-07-52
+tick-chain: other-key /project/shim/tick/2026-07-23-08-25
+tick-chain: other-key /project/shim/tick/2026-07-23-08-57
+tick-chain: other-key /project/shim/tick/2026-07-23-10-04
+tick-chain: other-key /project/shim/tick/2026-07-23-10-49
+tick-chain: other-key /project/shim/tick/2026-07-23-11-24
+tick-chain: other-key /project/shim/tick/2026-07-23-12-18
+tick-chain: other-key /project/shim/tick/2026-07-23-12-20
+tick-chain: other-key /project/shim/tick/2026-07-23-12-52
+tick-chain: other-key /project/shim/tick/2026-07-23-13-12
+tick-chain: other-key /project/shim/tick/2026-07-23-14-28
+tick-chain: other-key /project/shim/tick/2026-07-23-14-59
+tick-chain: other-key /project/shim/tick/2026-07-23-15-44
+tick-chain: other-key /project/shim/tick/2026-07-23-16-51
+tick-chain: other-key /project/shim/tick/2026-07-23-17-31
+tick-chain: other-key /project/shim/tick/2026-07-31-18-52
+tick-chain: other-key /projects/h3/tick/2026-07-21-18-04
+tick-chain: other-key /projects/shim/tick/2026-07-18-20-29
+tick-chain: other-key /projects/shim/tick/2026-07-26-06-16
+tick-chain: other-key /projects/shim/tick/2026-07-26-06-56
+tick-chain: other-key /projects/shim/tick/2026-07-26-20-17
+tick-chain: other-key /projects/shim/tick/2026-08-10-01-21
+tick-chain: other-key /projects/shim/tick/2026-08-10-03-29
+tick-chain: other-key /projects/shim/tick/2026-08-10-05-35
+tick-chain: other-key /projects/shim/tick/2026-08-10-07-49
+tick-chain: other-key /projects/shim/tick/2026-08-10-13-30
+tick-chain: other-key /projects/shim/tick/2026-08-10-15-08
+tick-chain: other-key /projects/shim/tick/2026-08-10-17-24
+tick-chain: other-key /projects/shim/tick/2026-08-10-19-26
+tick-chain: other-key /projects/shim/tick/2026-08-10-21-52
+tick-chain: other-key /projects/shim/tick/2026-08-10-23-58
+tick-chain: other-key /projects/shim/tick/2026-08-11-02-33
+tick-chain: other-key /projects/shim/tick/2026-08-11-04-38
+tick-chain: other-key /projects/shim/tick/2026-08-11-09-11
+tick-chain: other-key /projects/shim/tick/2026-08-11-11-15
+tick-chain: other-key /projects/shim/tick/2026-08-11-15-06
+tick-chain: other-key /projects/shim/tick/2026-08-11-18-09
+tick-chain: other-key /projects/shim/tick/2026-08-11-20-54
+tick-chain: other-key /projects/shim/tick/2026-08-12-01-52
+tick-chain: other-key /projects/shim/tick/2026-08-12-04-47
+tick-chain: other-key /projects/shim/tick/2026-08-12-07-17
+tick-chain: other-key /projects/shim/tick/2026-08-12-10-11
+tick-chain: other-key /projects/shim/tick/2026-08-12-13-26
+tick-chain: other-key /projects/shim/tick/2026-08-12-16-54
+tick-chain: other-key /projects/shim/tick/2026-08-12-19-20
+tick-chain: other-key /projects/shim/tick/2026-08-12-22-32
+tick-chain: other-key /projects/shim/tick/2026-08-13-01-30
+tick-chain: other-key /projects/shim/tick/2026-08-13-03-54
+tick-chain: other-key /projects/shim/tick/2026-08-13-08-48
+tick-chain: other-key /projects/shim/tick/2026-08-13-11-16
+tick-chain: other-key /projects/shim/tick/2026-08-13-14-56
+tick-chain: other-key /projects/shim/tick/2026-08-13-17-04
+tick-chain: other-key /projects/shim/tick/2026-08-13-19-12
+tick-chain: other-key /projects/shim/tick/2026-08-13-21-20
+tick-chain: other-key /projects/shim/tick/2026-08-14-00-25
+tick-chain: other-key /projects/shim/tick/2026-08-14-05-12
+tick-chain: other-key /projects/shim/tick/2026-08-14-06-31
+tick-chain: other-key /projects/shim/tick/2026-08-14-07-16
+tick-chain: other-key /projects/shim/tick/2026-08-14-09-19
+tick-chain: other-key /projects/shim/tick/2026-08-14-11-21
+tick-chain: other-key /projects/shim/tick/2026-08-14-13-37
+tick-chain: other-key /projects/shim/tick/2026-08-14-21-05
+tick-chain: other-key /projects/shim/tick/2026-08-15-06-33
+tick-chain: other-key /projects/shim/tick/2026-08-15-12-37
+tick-chain: other-key /projects/shim/tick/2026-08-15-19-02
+tick-chain: other-key /projects/shim/tick/2026-08-16-05-21
+tick-chain: other-key /projects/shim/tick/2026-08-16-13-04
+tick-chain: other-key /projects/shim/tick/2026-08-16-19-42
+tick-chain: other-key /projects/shim/tick/2026-08-17-05-40
+tick-chain: other-key /projects/shim/tick/2026-08-17-12-00
+tick-chain: other-key /projects/shim/tick/2026-08-17-18-06
+tick-chain: other-key /projects/shim/tick/2026-08-18-00-11
+tick-chain: other-key /projects/shim/tick/2026-08-18-14-28
+tick-chain: other-key /projects/shim/tick/2026-08-19-19-08
+tick-chain: other-key /projects/shim/tick/2026-08-21-12-35
+tick-chain: other-key /projects/shim/tick/2026-08-22-17-28
+tick-chain: other-key /projects/shim/tick/2026-08-23-06-11
+tick-chain: other-key /projects/shim/tick/2026-08-23-12-29
+tick-chain: other-key /projects/shim/tick/2026-08-23-18-42
+tick-chain: other-key /projects/shim/tick/2026-08-24-00-52
+tick-chain: other-key /projects/shim/tick/2026-08-24-06-59
+tick-chain: other-key /projects/shim/tick/2026-08-24-13-08
+tick-chain: other-key /projects/shim/tick/2026-08-25-13-41
+tick-chain: other-key /projects/shim/tick/2026-08-26-18-48
+tick-chain: other-key /projects/shim/tick/2026-08-27-11-26
+tick-chain: other-key /projects/shim/tick/2026-08-27-14-00
+tick-chain: other-key /projects/shim/tick/2026-09-05-13-57
+tick-chain: other-key /projects/shim/tick/2026-09-18-07-47
+tick-chain: other-key /projects/shim/tick/2026-09-18-08-12
+tick-chain: other-key /projects/shim/tick/2026-09-18-19-50
+tick-chain: other-key /projects/shim/tick/2026-09-18-20-38
+tick-chain: other-key /projects/shim/tick/2026-09-18-21-32
+tick-chain: other-key /projects/shim/tick/2026-09-18-21-43
+tick-chain: other-key /projects/shim/tick/2026-09-18-22-11
+tick-chain: other-key /projects/shim/tick/2026-09-18-22-11-ci-correction
+tick-chain: other-key /projects/shim/tick/2026-09-18-23-18
+tick-chain: other-key /projects/shim/tick/2026-09-18-23-26
+tick-chain: other-key /projects/shim/tick/2026-09-19-02-21
+tick-chain: other-key /projects/shim/tick/2026-09-20-09-23
+tick-chain: other-key /projects/shim/tick/2026-09-21-02-37
+tick-chain: other-key /projects/shim/tick/2026-09-21-10-22
+tick-chain: other-key /qa/tick/h3-qa-2026-11-27-23-35-42
+tick-chain: other-key /qa/tick/h3-qa-2026-11-28-15-09-35
+tick-chain: other-key /qa/tick/h3-qa-2026-11-28-15-09-35/refire-census-c1
+tick-chain: other-key /qa/tick/h3-qa-2026-11-29-17-42-57
+tick-chain: other-key /qa/tick/h3-qa-2026-11-30-18-48-09
+tick-chain: other-key /tick/434/supplement
+tick-chain: other-key /tick/437/supplement
+tick-chain: other-key /tick/463/supplement
+tick-chain: other-key /tick/555-test
+tick-chain: sparse-below-start 282 (bare keys older than START=418 — outside the window, non-fatal)
+tick-chain: sparse-below-start-key 55
+tick-chain: sparse-below-start-key 56
+tick-chain: sparse-below-start-key 57
+tick-chain: sparse-below-start-key 58
+tick-chain: sparse-below-start-key 59
+tick-chain: sparse-below-start-key 60
+tick-chain: sparse-below-start-key 61
+tick-chain: sparse-below-start-key 62
+tick-chain: sparse-below-start-key 63
+tick-chain: sparse-below-start-key 64
+tick-chain: sparse-below-start-key 65
+tick-chain: sparse-below-start-key 66
+tick-chain: sparse-below-start-key 67
+tick-chain: sparse-below-start-key 68
+tick-chain: sparse-below-start-key 69
+tick-chain: sparse-below-start-key 70
+tick-chain: sparse-below-start-key 72
+tick-chain: sparse-below-start-key 73
+tick-chain: sparse-below-start-key 74
+tick-chain: sparse-below-start-key 75
+tick-chain: sparse-below-start-key 76
+tick-chain: sparse-below-start-key 77
+tick-chain: sparse-below-start-key 78
+tick-chain: sparse-below-start-key 79
+tick-chain: sparse-below-start-key 80
+tick-chain: sparse-below-start-key 81
+tick-chain: sparse-below-start-key 86
+tick-chain: sparse-below-start-key 89
+tick-chain: sparse-below-start-key 90
+tick-chain: sparse-below-start-key 91
+tick-chain: sparse-below-start-key 92
+tick-chain: sparse-below-start-key 93
+tick-chain: sparse-below-start-key 95
+tick-chain: sparse-below-start-key 97
+tick-chain: sparse-below-start-key 98
+tick-chain: sparse-below-start-key 99
+tick-chain: sparse-below-start-key 103
+tick-chain: sparse-below-start-key 104
+tick-chain: sparse-below-start-key 106
+tick-chain: sparse-below-start-key 107
+tick-chain: sparse-below-start-key 108
+tick-chain: sparse-below-start-key 109
+tick-chain: sparse-below-start-key 112
+tick-chain: sparse-below-start-key 113
+tick-chain: sparse-below-start-key 114
+tick-chain: sparse-below-start-key 116
+tick-chain: sparse-below-start-key 117
+tick-chain: sparse-below-start-key 118
+tick-chain: sparse-below-start-key 119
+tick-chain: sparse-below-start-key 120
+tick-chain: sparse-below-start-key 125
+tick-chain: sparse-below-start-key 126
+tick-chain: sparse-below-start-key 127
+tick-chain: sparse-below-start-key 128
+tick-chain: sparse-below-start-key 130
+tick-chain: sparse-below-start-key 131
+tick-chain: sparse-below-start-key 133
+tick-chain: sparse-below-start-key 134
+tick-chain: sparse-below-start-key 135
+tick-chain: sparse-below-start-key 136
+tick-chain: sparse-below-start-key 137
+tick-chain: sparse-below-start-key 138
+tick-chain: sparse-below-start-key 139
+tick-chain: sparse-below-start-key 140
+tick-chain: sparse-below-start-key 141
+tick-chain: sparse-below-start-key 142
+tick-chain: sparse-below-start-key 144
+tick-chain: sparse-below-start-key 145
+tick-chain: sparse-below-start-key 146
+tick-chain: sparse-below-start-key 147
+tick-chain: sparse-below-start-key 148
+tick-chain: sparse-below-start-key 149
+tick-chain: sparse-below-start-key 150
+tick-chain: sparse-below-start-key 151
+tick-chain: sparse-below-start-key 152
+tick-chain: sparse-below-start-key 153
+tick-chain: sparse-below-start-key 154
+tick-chain: sparse-below-start-key 155
+tick-chain: sparse-below-start-key 156
+tick-chain: sparse-below-start-key 157
+tick-chain: sparse-below-start-key 158
+tick-chain: sparse-below-start-key 160
+tick-chain: sparse-below-start-key 161
+tick-chain: sparse-below-start-key 162
+tick-chain: sparse-below-start-key 163
+tick-chain: sparse-below-start-key 164
+tick-chain: sparse-below-start-key 165
+tick-chain: sparse-below-start-key 166
+tick-chain: sparse-below-start-key 167
+tick-chain: sparse-below-start-key 168
+tick-chain: sparse-below-start-key 169
+tick-chain: sparse-below-start-key 170
+tick-chain: sparse-below-start-key 171
+tick-chain: sparse-below-start-key 172
+tick-chain: sparse-below-start-key 173
+tick-chain: sparse-below-start-key 174
+tick-chain: sparse-below-start-key 175
+tick-chain: sparse-below-start-key 176
+tick-chain: sparse-below-start-key 177
+tick-chain: sparse-below-start-key 178
+tick-chain: sparse-below-start-key 179
+tick-chain: sparse-below-start-key 180
+tick-chain: sparse-below-start-key 181
+tick-chain: sparse-below-start-key 182
+tick-chain: sparse-below-start-key 183
+tick-chain: sparse-below-start-key 184
+tick-chain: sparse-below-start-key 185
+tick-chain: sparse-below-start-key 186
+tick-chain: sparse-below-start-key 187
+tick-chain: sparse-below-start-key 188
+tick-chain: sparse-below-start-key 189
+tick-chain: sparse-below-start-key 190
+tick-chain: sparse-below-start-key 191
+tick-chain: sparse-below-start-key 192
+tick-chain: sparse-below-start-key 193
+tick-chain: sparse-below-start-key 194
+tick-chain: sparse-below-start-key 195
+tick-chain: sparse-below-start-key 196
+tick-chain: sparse-below-start-key 197
+tick-chain: sparse-below-start-key 198
+tick-chain: sparse-below-start-key 199
+tick-chain: sparse-below-start-key 200
+tick-chain: sparse-below-start-key 201
+tick-chain: sparse-below-start-key 202
+tick-chain: sparse-below-start-key 203
+tick-chain: sparse-below-start-key 204
+tick-chain: sparse-below-start-key 205
+tick-chain: sparse-below-start-key 206
+tick-chain: sparse-below-start-key 207
+tick-chain: sparse-below-start-key 208
+tick-chain: sparse-below-start-key 209
+tick-chain: sparse-below-start-key 210
+tick-chain: sparse-below-start-key 211
+tick-chain: sparse-below-start-key 212
+tick-chain: sparse-below-start-key 213
+tick-chain: sparse-below-start-key 214
+tick-chain: sparse-below-start-key 215
+tick-chain: sparse-below-start-key 216
+tick-chain: sparse-below-start-key 217
+tick-chain: sparse-below-start-key 218
+tick-chain: sparse-below-start-key 219
+tick-chain: sparse-below-start-key 220
+tick-chain: sparse-below-start-key 221
+tick-chain: sparse-below-start-key 222
+tick-chain: sparse-below-start-key 223
+tick-chain: sparse-below-start-key 224
+tick-chain: sparse-below-start-key 225
+tick-chain: sparse-below-start-key 226
+tick-chain: sparse-below-start-key 227
+tick-chain: sparse-below-start-key 228
+tick-chain: sparse-below-start-key 229
+tick-chain: sparse-below-start-key 230
+tick-chain: sparse-below-start-key 231
+tick-chain: sparse-below-start-key 232
+tick-chain: sparse-below-start-key 233
+tick-chain: sparse-below-start-key 234
+tick-chain: sparse-below-start-key 235
+tick-chain: sparse-below-start-key 236
+tick-chain: sparse-below-start-key 237
+tick-chain: sparse-below-start-key 238
+tick-chain: sparse-below-start-key 239
+tick-chain: sparse-below-start-key 240
+tick-chain: sparse-below-start-key 241
+tick-chain: sparse-below-start-key 242
+tick-chain: sparse-below-start-key 243
+tick-chain: sparse-below-start-key 244
+tick-chain: sparse-below-start-key 245
+tick-chain: sparse-below-start-key 246
+tick-chain: sparse-below-start-key 247
+tick-chain: sparse-below-start-key 248
+tick-chain: sparse-below-start-key 249
+tick-chain: sparse-below-start-key 250
+tick-chain: sparse-below-start-key 251
+tick-chain: sparse-below-start-key 252
+tick-chain: sparse-below-start-key 253
+tick-chain: sparse-below-start-key 254
+tick-chain: sparse-below-start-key 255
+tick-chain: sparse-below-start-key 256
+tick-chain: sparse-below-start-key 257
+tick-chain: sparse-below-start-key 258
+tick-chain: sparse-below-start-key 259
+tick-chain: sparse-below-start-key 260
+tick-chain: sparse-below-start-key 261
+tick-chain: sparse-below-start-key 262
+tick-chain: sparse-below-start-key 263
+tick-chain: sparse-below-start-key 264
+tick-chain: sparse-below-start-key 265
+tick-chain: sparse-below-start-key 266
+tick-chain: sparse-below-start-key 267
+tick-chain: sparse-below-start-key 268
+tick-chain: sparse-below-start-key 269
+tick-chain: sparse-below-start-key 271
+tick-chain: sparse-below-start-key 272
+tick-chain: sparse-below-start-key 302
+tick-chain: sparse-below-start-key 303
+tick-chain: sparse-below-start-key 304
+tick-chain: sparse-below-start-key 305
+tick-chain: sparse-below-start-key 306
+tick-chain: sparse-below-start-key 310
+tick-chain: sparse-below-start-key 312
+tick-chain: sparse-below-start-key 313
+tick-chain: sparse-below-start-key 315
+tick-chain: sparse-below-start-key 316
+tick-chain: sparse-below-start-key 317
+tick-chain: sparse-below-start-key 319
+tick-chain: sparse-below-start-key 323
+tick-chain: sparse-below-start-key 324
+tick-chain: sparse-below-start-key 325
+tick-chain: sparse-below-start-key 326
+tick-chain: sparse-below-start-key 327
+tick-chain: sparse-below-start-key 328
+tick-chain: sparse-below-start-key 330
+tick-chain: sparse-below-start-key 331
+tick-chain: sparse-below-start-key 333
+tick-chain: sparse-below-start-key 334
+tick-chain: sparse-below-start-key 336
+tick-chain: sparse-below-start-key 338
+tick-chain: sparse-below-start-key 339
+tick-chain: sparse-below-start-key 340
+tick-chain: sparse-below-start-key 341
+tick-chain: sparse-below-start-key 342
+tick-chain: sparse-below-start-key 343
+tick-chain: sparse-below-start-key 345
+tick-chain: sparse-below-start-key 347
+tick-chain: sparse-below-start-key 348
+tick-chain: sparse-below-start-key 350
+tick-chain: sparse-below-start-key 351
+tick-chain: sparse-below-start-key 352
+tick-chain: sparse-below-start-key 353
+tick-chain: sparse-below-start-key 354
+tick-chain: sparse-below-start-key 355
+tick-chain: sparse-below-start-key 356
+tick-chain: sparse-below-start-key 357
+tick-chain: sparse-below-start-key 358
+tick-chain: sparse-below-start-key 359
+tick-chain: sparse-below-start-key 360
+tick-chain: sparse-below-start-key 361
+tick-chain: sparse-below-start-key 362
+tick-chain: sparse-below-start-key 363
+tick-chain: sparse-below-start-key 364
+tick-chain: sparse-below-start-key 366
+tick-chain: sparse-below-start-key 368
+tick-chain: sparse-below-start-key 369
+tick-chain: sparse-below-start-key 370
+tick-chain: sparse-below-start-key 371
+tick-chain: sparse-below-start-key 372
+tick-chain: sparse-below-start-key 373
+tick-chain: sparse-below-start-key 374
+tick-chain: sparse-below-start-key 375
+tick-chain: sparse-below-start-key 376
+tick-chain: sparse-below-start-key 377
+tick-chain: sparse-below-start-key 378
+tick-chain: sparse-below-start-key 379
+tick-chain: sparse-below-start-key 380
+tick-chain: sparse-below-start-key 381
+tick-chain: sparse-below-start-key 382
+tick-chain: sparse-below-start-key 383
+tick-chain: sparse-below-start-key 384
+tick-chain: sparse-below-start-key 385
+tick-chain: sparse-below-start-key 387
+tick-chain: sparse-below-start-key 388
+tick-chain: sparse-below-start-key 390
+tick-chain: sparse-below-start-key 391
+tick-chain: sparse-below-start-key 392
+tick-chain: sparse-below-start-key 393
+tick-chain: sparse-below-start-key 394
+tick-chain: sparse-below-start-key 396
+tick-chain: sparse-below-start-key 397
+tick-chain: sparse-below-start-key 399
+tick-chain: sparse-below-start-key 402
+tick-chain: sparse-below-start-key 403
+tick-chain: sparse-below-start-key 404
+tick-chain: sparse-below-start-key 406
+tick-chain: sparse-below-start-key 407
+tick-chain: sparse-below-start-key 408
+tick-chain: sparse-below-start-key 410
+tick-chain: sparse-below-start-key 411
+tick-chain: sparse-below-start-key 412
+tick-chain: sparse-below-start-key 413
+tick-chain: sparse-below-start-key 415
+tick-chain: sparse-below-start-key 416
+tick-chain: sparse-below-start-key 417
+check-duckbrain-tick-chain: PASS — the bare chain 418..579 is complete and no unknown-shaped tick key exists (source: http://localhost:3000/api/keys?namespace=h3&tree&limit=5000)
+VERDICT: VERIFIED (0 holes in 418..579; 0 unknown drift keys; 3 allowlisted known twin(s))
+duckbrain-tree-census: namespace=h3 start=418 source=http://localhost:3000/api/keys?namespace=h3&tree&limit=20000
+total leaf keys: 3530 | tick-shaped keys: 512
+window 418..579 (required 162; END=579 = ticks_total 580 - 1 (source: /home/kara/get-h3/h3/.coding-hermes/board/board.jsonl line 1 (ticks_total=580)); the header counts the in-flight tick, whose record may not be written yet)
+present=162 missing=[] unknown_drift=[]
+duckbrain-tree-census: drift-known 3 (allowlist 452,453,464 — wrong-shaped but already backfilled, tolerated, non-fatal; the sibling guard carries the same list)
+duckbrain-tree-census: drift-known-key 452 /project/h3/protocol/tick/452
+duckbrain-tree-census: drift-known-key 453 /project/h3/h3/tick/453
+duckbrain-tree-census: drift-known-key 464 /project/h3/tick/464
+duckbrain-tree-census: legacy 78 keys (/project/h3/tick/<N> with N <= 427 — tolerated, non-fatal, bounded)
+duckbrain-tree-census: other 179 (tick-like keys with no bare tick number — timestamped slugs / supplement notes; non-fatal)
+duckbrain-tree-census: other-key /foreman/h3/tick/2026-07-18-17-21
+duckbrain-tree-census: other-key /foreman/h3/tick/2026-07-19-20-36
+duckbrain-tree-census: other-key /foreman/h3/tick/2026-07-22-04-17
+duckbrain-tree-census: other-key /foreman/h3/tick/2026-07-26-16-44
+duckbrain-tree-census: other-key /foreman/h3/tick/2026-07-31-03-12
+duckbrain-tree-census: other-key /h3/foreman/tick/h3-foreman-2026-10-23-02-20-56
+duckbrain-tree-census: other-key /h3/tick/h3-2026-11-02-06-12-44
+duckbrain-tree-census: other-key /h3/tick/h3-foreman-2026-10-28-19-48-03
+duckbrain-tree-census: other-key /project/h3-shim/tick/252/status
+duckbrain-tree-census: other-key /project/h3/protocol/tick/2026-09-19-08-01-12
+duckbrain-tree-census: other-key /project/h3/protocol/tick/2026-09-19-08-41-17
+duckbrain-tree-census: other-key /project/h3/protocol/tick/2026-09-19-12-08-28
+duckbrain-tree-census: other-key /project/h3/protocol/tick/2026-09-20T06-58-04-h3-protocol-foreman
+duckbrain-tree-census: other-key /project/h3/protocol/tick/2026-09-21T23-33-04
+duckbrain-tree-census: other-key /project/h3/protocol/tick/h3-2026-09-19-20-45-38
+duckbrain-tree-census: other-key /project/h3/protocol/tick/h3-foreman-2026-10-08-08-59-19
+duckbrain-tree-census: other-key /project/h3/protocol/tick/h3-protocol-foreman-2026-09-21-01-19-21
+duckbrain-tree-census: other-key /project/h3/protocol/tick/h3-protocol-foreman-sync-2026-09-20-18-36-13
+duckbrain-tree-census: other-key /project/h3/protocol/tick/h3-protocol-foreman-sync-2026-09-21-07-52-24
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-18-17-18
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-19-13-50
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-19-bootstrap
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-20-13-13
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-21-00-39
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-21-03-33
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-21-22-05
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-23-21-17
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-24-09-10
+duckbrain-tree-census: other-key /project/h3/tick/2026-07-24-14-00
+duckbrain-tree-census: other-key /project/h3/tick/2026-11-18-00-54-47
+duckbrain-tree-census: other-key /project/h3/tick/386/supplement
+duckbrain-tree-census: other-key /project/h3/tick/398/supplement
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-19-10-24
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-20-12-58
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-20-14-25
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-20-14-54
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-20-15-46
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-20-18-12
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-20-22-16
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-21-00-28
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-21-16-42
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-21-20-30
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-21-22-32
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-02-02
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-06-03
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-08-04
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-10-07
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-13-33
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-16-39
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-17-16
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-20-17
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-20-49
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-21-37
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-22-09
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-22-42
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-23-21
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-22-23-52
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-00-25
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-01-00
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-01-43
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-02-15
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-02-49
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-03-24
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-03-56
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-04-29
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-05-05
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-05-37
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-06-10
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-07-19
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-07-52
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-08-25
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-08-57
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-10-04
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-10-49
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-11-24
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-12-18
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-12-20
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-12-52
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-13-12
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-14-28
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-14-59
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-15-44
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-16-51
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-23-17-31
+duckbrain-tree-census: other-key /project/shim/tick/2026-07-31-18-52
+duckbrain-tree-census: other-key /projects/h3/tick/2026-07-21-18-04
+duckbrain-tree-census: other-key /projects/shim/tick/2026-07-18-20-29
+duckbrain-tree-census: other-key /projects/shim/tick/2026-07-26-06-16
+duckbrain-tree-census: other-key /projects/shim/tick/2026-07-26-06-56
+duckbrain-tree-census: other-key /projects/shim/tick/2026-07-26-20-17
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-01-21
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-03-29
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-05-35
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-07-49
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-13-30
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-15-08
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-17-24
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-19-26
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-21-52
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-10-23-58
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-11-02-33
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-11-04-38
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-11-09-11
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-11-11-15
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-11-15-06
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-11-18-09
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-11-20-54
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-12-01-52
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-12-04-47
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-12-07-17
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-12-10-11
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-12-13-26
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-12-16-54
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-12-19-20
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-12-22-32
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-13-01-30
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-13-03-54
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-13-08-48
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-13-11-16
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-13-14-56
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-13-17-04
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-13-19-12
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-13-21-20
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-14-00-25
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-14-05-12
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-14-06-31
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-14-07-16
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-14-09-19
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-14-11-21
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-14-13-37
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-14-21-05
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-15-06-33
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-15-12-37
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-15-19-02
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-16-05-21
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-16-13-04
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-16-19-42
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-17-05-40
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-17-12-00
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-17-18-06
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-18-00-11
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-18-14-28
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-19-19-08
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-21-12-35
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-22-17-28
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-23-06-11
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-23-12-29
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-23-18-42
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-24-00-52
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-24-06-59
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-24-13-08
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-25-13-41
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-26-18-48
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-27-11-26
+duckbrain-tree-census: other-key /projects/shim/tick/2026-08-27-14-00
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-05-13-57
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-07-47
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-08-12
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-19-50
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-20-38
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-21-32
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-21-43
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-22-11
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-22-11-ci-correction
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-23-18
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-18-23-26
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-19-02-21
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-20-09-23
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-21-02-37
+duckbrain-tree-census: other-key /projects/shim/tick/2026-09-21-10-22
+duckbrain-tree-census: other-key /qa/tick/h3-qa-2026-11-27-23-35-42
+duckbrain-tree-census: other-key /qa/tick/h3-qa-2026-11-28-15-09-35
+duckbrain-tree-census: other-key /qa/tick/h3-qa-2026-11-28-15-09-35/refire-census-c1
+duckbrain-tree-census: other-key /qa/tick/h3-qa-2026-11-29-17-42-57
+duckbrain-tree-census: other-key /qa/tick/h3-qa-2026-11-30-18-48-09
+duckbrain-tree-census: other-key /tick/434/supplement
+duckbrain-tree-census: other-key /tick/437/supplement
+duckbrain-tree-census: other-key /tick/463/supplement
+duckbrain-tree-census: other-key /tick/555-test
+duckbrain-tree-census: beyond-end 1 (bare keys above END=579 — the in-flight tick is not required until the next tick)
+duckbrain-tree-census: PASS — the bare chain 418..579 is complete and no unknown-shaped tick key exists (source: http://localhost:3000/api/keys?namespace=h3&tree&limit=20000)
+VERDICT: VERIFIED (0 hole(s) in 418..579; 0 unknown drift keys; 3 allowlisted known drift key(s))
+duckbrain-census-gate: PASS — both census guards VERIFIED
+make verify: board-header self-consistency guard (H3-GAP-099)
+check-board-header-consistency: board=.coding-hermes/board header=.coding-hermes/board/board.jsonl line 1 ticks_total=580 ticks_idle=0 last_commit=1d1b0df
+check-board-header-consistency: FAIL — A: last_commit '1d1b0df' is neither HEAD nor HEAD's parent — it is 4 commit(s) behind the board it claims to describe; the header write-back did not run in the board-writing closeout (run 'make board-close' before the board commit; the writer is scripts/sync-board-header.sh)
+check-board-header-consistency: event-ticks recorded=315 max=580 (shapes: tick_number + tick + detail.tick)
+check-board-header-consistency: B PASS — ticks_total 580 == highest recorded tick in the event log
+check-board-header-consistency: C PASS — every tick 569..580 has at least one event
+check-board-header-consistency: D PASS — the working-tree header equals the committed header at HEAD
+PUBLIC-HEAD-VERIFY-FAIL: board header is BEHIND the board it describes (last_commit=1d1b0df ticks_total=580) — a fresh public clone of this repo FAILS make verify; the board-writing tick's closeout skipped 'make board-close' (scripts/sync-board-header.sh) before the board commit. Alert recipe: see the FLEET ALERT block in the header comment of make verify's board-header guard.
+VERDICT: FAILED (board header and board state disagree — see the FAIL lines above)
+make[1]: *** [Makefile:459: verify-board-header] Error 1
+make verify: commit-message skip-directive guard (HEAD)
+check-ci-skip-tokens: PASS — no workflow-skip directive in the message of commit c792e9b (HEAD)
+make: *** [Makefile:365: verify] Error 1
+__make_verify_exit=2
+[rc=0]
+
+=== CONTRIBUTING.md 77-92 verbatim
+$ sed -n '77,92p' CONTRIBUTING.md
+### What `make verify` does *not* cover
+
+`make verify` (which needs only `make`, `git`, `awk`, `jq`, `curl`, `python3`,
+POSIX shell/coreutils and a usable temp directory) is a
+docs + repo-consistency check only: docs-link resolution, spec-index vs. files,
+the canonical compliance-test count, json-fence payloads, the QA-target
+contract guard, the DuckBrain tick-chain drift census (H3-GAP-098), and the
+commit-message skip-directive guard. It executes **no
+SDK code** — a green `make verify` on a bare clone exercises none of the
+round-trip suite above. Use `make verify-all` when you want both in one command.
+
+The tick-chain census is the one check that reaches outside the repo: it probes
+DuckBrain on `localhost:3000` read-only (see `make verify-tick-chain`). When the
+service, `jq`, `curl`, the token file or the board header is absent it prints an
+explicit `UNVERIFIED` and exits 0 (`make verify` reports this as a disclosed
+SKIP, not a pass) — absent tooling is UNVERIFIED, never a pass.
+[rc=0]
+
+=== Makefile guard prerequisites (374-377)
+$ sed -n '374,377p' Makefile
+verify-prereqs: verify-prereqs-early verify-verdict-census
+
+verify-prereqs-early: verify-docs verify-specs verify-count verify-tags verify-json-fences verify-qa-target verify-tick-chain verify-board-header verify-commit-msg
+
+[rc=0]
+
+=== Makefile .PHONY guard list (262)
+$ sed -n '262p' Makefile
+.PHONY: verify verify-prereqs verify-prereqs-early verify-docs verify-specs verify-count verify-tags verify-json-fences verify-qa-target verify-qa-target-selftest verify-tick-chain verify-tick-chain-selftest verify-tree-census-selftest verify-verdict-census verify-verdict-census-selftest verify-board-header verify-board-header-selftest verify-board-close-hook-selftest verify-board-sync-selftest board-close verify-commit-msg verify-roundtrip verify-roundtrip-selftest verify-all release
+[rc=0]
+
+=== README.md 295 (the complete enumeration)
+$ sed -n '295p' README.md
+- `make verify` — docs + repo-consistency guards **only** (docs-link `verify-docs`, spec-index-vs-files `verify-specs`, compliance-test count `verify-count`, release tags-table guard `verify-tags`, json-fence payload `verify-json-fences`, QA-target contract `verify-qa-target`, DuckBrain tick-chain drift census via `verify-tick-chain`, board-header self-consistency via `verify-board-header`, commit-message skip-directive `verify-commit-msg`, composite DuckBrain verdict census via `verify-verdict-census`). It **executes no SDK code**, and it needs only a small baseline on PATH — `make`, `git`, `awk`, `jq`, `curl`, `python3` and a POSIX shell with coreutils — plus a usable temporary directory; it does not need SDK toolchains, a venv, or outbound network. When the DuckBrain substrate is absent (no service, `jq`/`curl`, or token), the census guards disclose a SKIP/UNVERIFIED line naming exactly what was not proven and exit 0 — an absent substrate is never counted as VERIFIED (details below). Each run also writes Prometheus textfile telemetry (`h3_verify.prom`, via `scripts/verify-telemetry.sh` and `H3_VERIFY_TEXTFILE_DIR`) — see [docs/observability-spec.md](docs/observability-spec.md) §0.1 for collection.
+[rc=0]
+
+=== count of guards named in CONTRIBUTING sentence
+$ sed -n '79,84p' CONTRIBUTING.md | grep -oE 'verify-[a-z-]+' | sort -u
+[rc=0]
+
+=== count of guards named in README 295
+$ sed -n '295p' README.md | grep -oE 'verify-[a-z-]+' | sort -u
+verify-board-header
+verify-commit-msg
+verify-count
+verify-docs
+verify-json-fences
+verify-qa-target
+verify-specs
+verify-tags
+verify-telemetry
+verify-tick-chain
+verify-verdict-census
+[rc=0]
+
+=== make verify-board-header at tip (the omitted guard, red)
+$ make verify-board-header 2>&1; echo "__rc=$?"
+make verify: board-header self-consistency guard (H3-GAP-099)
+check-board-header-consistency: board=.coding-hermes/board header=.coding-hermes/board/board.jsonl line 1 ticks_total=580 ticks_idle=0 last_commit=1d1b0df
+check-board-header-consistency: FAIL — A: last_commit '1d1b0df' is neither HEAD nor HEAD's parent — it is 4 commit(s) behind the board it claims to describe; the header write-back did not run in the board-writing closeout (run 'make board-close' before the board commit; the writer is scripts/sync-board-header.sh)
+check-board-header-consistency: event-ticks recorded=315 max=580 (shapes: tick_number + tick + detail.tick)
+check-board-header-consistency: B PASS — ticks_total 580 == highest recorded tick in the event log
+check-board-header-consistency: C PASS — every tick 569..580 has at least one event
+check-board-header-consistency: D PASS — the working-tree header equals the committed header at HEAD
+PUBLIC-HEAD-VERIFY-FAIL: board header is BEHIND the board it describes (last_commit=1d1b0df ticks_total=580) — a fresh public clone of this repo FAILS make verify; the board-writing tick's closeout skipped 'make board-close' (scripts/sync-board-header.sh) before the board commit. Alert recipe: see the FLEET ALERT block in the header comment of make verify's board-header guard.
+VERDICT: FAILED (board header and board state disagree — see the FAIL lines above)
+make: *** [Makefile:459: verify-board-header] Error 1
+__rc=2
+[rc=0]
+
+=== h3-usage 38-46 (Setup bullets)
+$ sed -n '38,46p' skills/h3-usage/SKILL.md
+## Setup (IMPORTANT — read first)
+
+- The Python SDK **`h3-harness-sdk` IS on PyPI** (0.1.6, published
+  2026-09-21): `pip install h3-harness-sdk` works.
+- The shim package **`hermes-h3-shim` IS on PyPI** (0.2.0, published
+  2026-10-08): `pip install hermes-h3-shim` works — inside a venv (a bare
+  system install is refused on PEP 668 distros). Installing from source is
+  the fallback, for a commit that is not in a release yet:
+  ```bash
+[rc=0]
+
+=== h3-usage 385-390 (release-sweep step 5)
+$ sed -n '385,390p' skills/h3-usage/SKILL.md
+#   and asserts PER-JOB and PER-STEP success — run-level success hides steps)
+
+# 5. freshness census
+curl -s https://pypi.org/pypi/hermes-h3-shim/json   # still 0.1.0 while umbrella is v0.2.0
+```
+
+[rc=0]
+
+=== live registry: hermes-h3-shim latest
+$ curl -s --max-time 30 https://pypi.org/pypi/hermes-h3-shim/json | jq -r .info.version
+0.2.0
+[rc=0]
+
+=== live registry: h3-harness-sdk latest
+$ curl -s --max-time 30 https://pypi.org/pypi/h3-harness-sdk/json | jq -r .info.version
+0.1.6
+[rc=0]
+
+=== CONTROL: IS-on-PyPI bullets in the same file
+$ grep -c 'IS on PyPI' skills/h3-usage/SKILL.md
+2
+[rc=0]
+
+=== docs/releases.md pin-and-verify block
+$ sed -n '28,40p' docs/releases.md
+## Pin and verify a release
+
+```bash
+git clone https://github.com/get-h3/h3 && cd h3
+git checkout v0.1.0
+make verify
+```
+
+Expected result: every guard prints PASS, the run ends with
+`make verify: ALL PASS — umbrella repo is self-consistent`, and the exit code is
+0 (`echo $?` → `0`) — on a bare clone of the tag: no venv, no network, no siblings.
+
+## Verification targets — command and proof boundary
+[rc=0]
+
+=== v0.1.0 tag tip
+$ git log -1 --format='%H %ci' v0.1.0
+482a316707c78009bd1d72adc174561fcfd5ada9 2026-09-18 20:48:25 -0500
+[rc=0]
+
+=== tag count at origin (annotated tags double-count as ^{} refs)
+$ git ls-remote --tags origin
+30c2c000e8ee1271a6c8cda7d85505b30ab798bf	refs/tags/v0.1.0
+482a316707c78009bd1d72adc174561fcfd5ada9	refs/tags/v0.1.0^{}
+c01cb1683c443621972606b8a12aba9f2b5d0fdc	refs/tags/v0.2.0
+11107682c2665342d7ee4cccc41747a9d692eba6	refs/tags/v0.2.0^{}
+b96c2f5c054083cf145cd725491460b0c8f3fbf6	refs/tags/v0.3.0
+32196515a7cd986e1b6acce17b42e724848aa697	refs/tags/v0.3.0^{}
+[rc=0]
+
+=== v0.1.0 'make verify' expected result (docs/releases.md:36-39) -- detached worktree
+$ git -C /home/kara/.hermes/cache/scratch/h3-v010 rev-parse HEAD && ( cd /home/kara/.hermes/cache/scratch/h3-v010 && make verify 2>&1; echo "__rc=$?" ) | tail -4
+482a316707c78009bd1d72adc174561fcfd5ada9
+check-ci-skip-tokens: PASS — no workflow-skip directive in the message of commit 482a316 (HEAD)
+make verify: ALL PASS — umbrella repo is self-consistent
+make verify: SCOPE — docs + repo-consistency checks only (no code executed); code-level verification is 'make verify-roundtrip' (CI: roundtrip.yml).
+__rc=0
+[rc=0]
+
+=== DEPLOY.md loader anchors vs live shim loader.py
+$ grep -n 'def resolve\|max_consecutive_failures = \|_cb_window = \|_cb_cooldown = \|_cb_threshold = \|def route_session\|def _reroute_sessions' /home/kara/get-h3/shim/src/h3_shim/loader.py
+200:        self.max_consecutive_failures = config.get("max_consecutive_failures", 3)
+203:        self._cb_window = config.get("circuit_breaker_window", 20)
+204:        self._cb_cooldown = config.get("circuit_breaker_cooldown", 30.0)
+205:        self._cb_threshold = config.get("circuit_breaker_threshold", 0.5)
+283:    async def resolve(
+336:    def route_session(self, session_id: str, harness_name: str) -> None:
+520:    def _reroute_sessions(self, failed_harness: str) -> None:
+[rc=0]
+
+=== h3-test --help (integrator flag table control)
+$ h3-test --help 2>&1 | head -12
+usage: h3-test [-h] [--version] --endpoint ENDPOINT [--json]
+               [--categories CATEGORIES] [--expect-fresh]
+
+options:
+  -h, --help            show this help message and exit
+  --version             Show version and package install path, then exit
+  --endpoint ENDPOINT   H3 harness endpoint URL (e.g. http://localhost:9191)
+  --json                Output JSON only (machine-readable report)
+  --categories CATEGORIES
+                        Comma-separated categories to run — protocol tokens
+                        (health,process,decisions,results,errors,stress) or
+                        the display labels the battery prints (e.g. "Stress &
+[rc=0]
+
+=== spec files (README badge claims 26)
+$ ls specs/ | grep -c '^[0-9][0-9]-'
+26
+[rc=0]
+
+=== test-count home
+$ cat scripts/test-count.txt
+48
+[rc=0]
+
+=== foreman close-out residue in reader-facing md
+$ git grep -nE 'ch:tra(ce)|STATUS: (PASS|PARTIAL|FAIL)|TIER: T[0-9]' -- README.md CONTRIBUTING.md DEPLOY.md CHANGELOG.md AGENTS.md docs/integration.md docs/releases.md skills/h3-usage/SKILL.md; echo "__grep_rc=$?"
+__grep_rc=1
+[rc=0]
+
+=== make targets with zero mention in reader corpus
+$ python3 /home/kara/.hermes/stand-in/docs/h3/probe-20261202-d.py /home/kara/get-h3/h3 | grep -c MISSING
+17
+[rc=0]
+
+=== transcript end
