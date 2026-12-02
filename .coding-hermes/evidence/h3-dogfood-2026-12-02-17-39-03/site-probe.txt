@@ -1,0 +1,3 @@
+GET https://get-h3.github.io/h3/ -> 200, 45395 bytes; nav hrefs include guide.html, migration.html, integration.md, observability-spec.md
+GET https://get-h3.github.io/h3/integration.md -> 200 text/markdown 36227 bytes (== local docs/integration.md, contains the 11-30 history fix)
+GET https://get-h3.github.io/h3/integration.html -> 404

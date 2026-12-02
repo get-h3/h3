@@ -1,0 +1,174 @@
+"""H3 harness written ONLY from docs/integration.md (product HEAD a985cb8).
+
+Arm A (default): follow the guide as an integrator now reads it —
+  - Decision carries top-level `history` = request context.history + this turn
+  - "do not finish" prompt -> text.finished = false, session kept alive
+  - every other text prompt -> finished = true
+  - /v1/result accepted, second result on a session -> end(task_complete)
+  - cancel: 200 for known session, 404 for unknown
+  - GET /v1/sessions/{id}: 200 + session_id + started_at, 404 unknown
+
+Arm B (--no-history): same harness with the history field omitted
+  (the pre-fix guide's literal payload) — used to check the doc's
+  "still scores 46/48" claim.
+"""
+import json
+import sys
+import threading
+import uuid
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+NO_HISTORY = "--no-history" in sys.argv
+TURN_ONLY = "--example-literal" in sys.argv
+import os
+PORT = int(os.environ.get("PORT", "9297"))
+STARTED = datetime.now(timezone.utc)
+SESSIONS = {}          # session_id -> dict(started_at, history, results, finished)
+LOCK = threading.Lock()
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    disable_nagle_algorithm = True
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def _send(self, code, payload):
+        body = json.dumps(payload).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(n) if n else b""
+        try:
+            obj = json.loads(raw or b"{}")
+        except Exception:
+            obj = None
+        self._raw_ok = isinstance(obj, dict)
+        return obj if isinstance(obj, dict) else {}
+
+    # --- endpoints -------------------------------------------------
+    def do_GET(self):
+        if self.path == "/v1/health":
+            with LOCK:
+                active = sum(1 for s in SESSIONS.values() if not s["done"])
+            self._send(200, {
+                "status": "ok", "version": "0.0.1-stdlib", "transport": "rest",
+                "protocol_version": "1.0",
+                "uptime_seconds": int((datetime.now(timezone.utc) - STARTED).total_seconds()),
+                "active_sessions": active, "capabilities": ["text"],
+            })
+            return
+        if self.path.startswith("/v1/sessions/"):
+            sid = self.path.rsplit("/", 1)[-1]
+            with LOCK:
+                s = SESSIONS.get(sid)
+            if not s:
+                self._send(404, {"error": "unknown session"})
+                return
+            self._send(200, {"session_id": sid, "started_at": s["started_at"],
+                             "status": "completed" if s["done"] else "active"})
+            return
+        self._send(404, {"error": "not found"})
+
+    def do_DELETE(self):
+        if self.path.startswith("/v1/sessions/"):
+            sid = self.path.rsplit("/", 1)[-1]
+            with LOCK:
+                existed = SESSIONS.pop(sid, None) is not None
+            if not existed:
+                self._send(404, {"error": "unknown session", "code": "SESSION_NOT_FOUND"})
+                return
+            self._send(200, {"terminated": True, "session_id": sid})
+            return
+        self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        if self.path in ("/v1/process", "/v1/result", "/v1/cancel"):
+            self._raw_ok = True
+            req = self._body()
+            if not self._raw_ok:
+                self._send(400, {"error": "malformed JSON", "code": "BAD_REQUEST"})
+                return
+            if not req.get("session_id"):
+                self._send(400, {"error": "missing session_id", "code": "BAD_REQUEST"})
+                return
+            self._pending = req
+        if self.path == "/v1/process":
+            self._process()
+        elif self.path == "/v1/result":
+            self._result()
+        elif self.path == "/v1/cancel":
+            self._cancel()
+        else:
+            self._send(404, {"error": "not found"})
+
+    # --- logic -----------------------------------------------------
+    def _decision(self, sid, text, finished, history):
+        d = {"decision": "text", "decision_id": str(uuid.uuid4())}
+        if not NO_HISTORY:
+            d["history"] = history
+        d["text"] = {"content": text, "finished": finished}
+        return d
+
+    def _process(self):
+        req = self._pending
+        sid = req.get("session_id") or "s_" + uuid.uuid4().hex[:8]
+        msg = (req.get("message") or {}).get("content") or ""
+        ctx_hist = ((req.get("context") or {}).get("history")) or []
+        turn = {"role": (req.get("message") or {}).get("role", "user"), "content": msg}
+        with LOCK:
+            s = SESSIONS.setdefault(sid, {"started_at": now_iso(), "history": [],
+                                          "results": 0, "done": False})
+            s["history"] = ([turn] if TURN_ONLY else list(ctx_hist) + [turn])
+            hist = s["history"]
+        unfinished = "do not finish" in msg or "start a thought" in msg
+        self._send(200, self._decision(sid, "Echo: " + msg, not unfinished, hist))
+
+    def _result(self):
+        req = self._pending
+        sid = req.get("session_id")
+        with LOCK:
+            s = SESSIONS.get(sid)
+            if s:
+                s["results"] += 1
+                count = s["results"]
+            else:
+                count = None
+        if count is not None and count >= 2:
+            with LOCK:
+                SESSIONS[sid]["done"] = True
+            self._send(200, {"decision": "end", "decision_id": str(uuid.uuid4()),
+                             "end": {"reason": "task_complete", "summary": "session complete"}})
+            return
+        self._send(200, {"decision": "text", "decision_id": str(uuid.uuid4()),
+                         "text": {"content": "result received", "finished": True}})
+
+    def _cancel(self):
+        req = self._pending
+        sid = req.get("session_id")
+        with LOCK:
+            s = SESSIONS.get(sid)
+            if s:
+                s["done"] = True
+        if s is None:
+            self._send(404, {"error": "unknown session"})
+            return
+        self._send(200, {"session_id": sid, "status": "cancelled"})
+
+
+if __name__ == "__main__":
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    srv.daemon_threads = True
+    print(f"stdlib h3 harness on :{PORT} no_history={NO_HISTORY}", flush=True)
+    srv.serve_forever()

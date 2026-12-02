@@ -1,0 +1,7 @@
+warm1 wall=1.17
+warm2 wall=0.95
+warm3 wall=0.89
+warm4 wall=0.75
+warm5 wall=0.98
+loadavg at measure: 22.48 20.09 18.30 12/3915 4103029
+cores: 16

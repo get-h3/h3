@@ -1,0 +1,2 @@
+scaffold=0.35s tidy=0.41s build=1.91s battery=0.40s (README promises "scaffold a new harness in 30 seconds")
+venv+pip --no-cache-dir hermes-h3-shim==0.2.0 = 4.36s provisioning
