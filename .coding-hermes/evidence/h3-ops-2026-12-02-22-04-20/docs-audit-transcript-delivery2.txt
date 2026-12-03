@@ -1,0 +1,200 @@
+=== delivery metadata
+tick: h3-ops-2026-12-02-22-04-20 ; delivery: 2 (prior delivery: commit 4bafee1 filed DOC-46/DOC-47)
+utc_now: 2026-12-03T00:07:25Z
+
+=== HEAD and published parity
+$ git rev-parse HEAD; git rev-list --left-right --count origin/main...HEAD; git status --porcelain | head -5; echo status_lines=$(git status --porcelain | wc -l)
+4bafee1e1b99d254a36502e84be40af0d8468d56
+0	0
+status_lines=0
+[rc=0]
+
+=== make verify at the audited tip (the repo's own gate)
+$ make verify  (full log: make-verify-20261202-d2.log)
+make verify: spec-index-vs-files check PASS
+check-test-count: PASS — canonical compliance-test count is 48; no stale count literals in current-state docs
+check-tags-table: PASS — docs/releases.md tags table matches all 3 tag(s) at origin [git ls-remote --tags origin]
+check-json-fences: PASS — 71 json blocks scanned, 4 allowed (abbreviated), 0 failures
+check-qa-target: PASS — record cells against this directory; an empty/no-cell result is UNVERIFIED, never a pass.
+check-duckbrain-tick-chain: PASS — the bare chain 418..579 is complete and no unknown-shaped tick key exists (source: http://localhost:3000/api/keys?namespace=h3&tree&limit=5000)
+duckbrain-tree-census: PASS — the bare chain 418..579 is complete and no unknown-shaped tick key exists (source: http://localhost:3000/api/keys?namespace=h3&tree&limit=20000)
+duckbrain-census-gate: PASS — both census guards VERIFIED
+check-board-header-consistency: A PASS — last_commit c792e9b is HEAD's parent (the two-phase sync ran one commit ago, the documented state)
+check-board-header-consistency: B PASS — ticks_total 580 == highest recorded tick in the event log
+check-board-header-consistency: C PASS — every tick 569..580 has at least one event
+check-board-header-consistency: D PASS — the working-tree header equals the committed header at HEAD
+check-board-header-consistency: PASS — header self-consistent (A freshness, B total, C tick coverage, D committed==worktree)
+check-ci-skip-tokens: PASS — no workflow-skip directive in the message of commit 4bafee1 (HEAD)
+make verify: DuckBrain verdict census — the composite must not say ALL PASS over UNVERIFIED (DF-H3-41/DF-H3-46)
+make verify: verdict census PASS
+make verify: ALL PASS — umbrella repo is self-consistent
+make verify: SCOPE — docs + repo-consistency checks only (no code executed; both DuckBrain checks are read-only and report UNVERIFIED when their substrate is absent — jq/curl/token-file/board for the tick-chain guard, python3/token env/board for the independent tree-census walker); code-level verification is 'make verify-roundtrip' (CI: roundtrip.yml). VERDICT CENSUS (DF-H3-41/DF-H3-46): the DuckBrain guards are honest ALONE (absent substrate = UNVERIFIED lines, exit 0), but the composite used to end with ALL PASS regardless, so scripts/release.sh step 2 (exit code + this literal ALL PASS line) passed releases over a substrate nobody checked — measured on a real fresh machine as 6 UNVERIFIED lines + ALL PASS rc=0. The LAST prerequisite, verify-verdict-census (scripts/check-verdict-census.sh), re-derives both guards' UNVERIFIED conditions read-only and is what makes ALL PASS honest: it prints the census line 'N verified / M unverified (guard: <names>)', and ALL PASS only ever follows a clean census — M > 0 fails 'make verify' with an explicit FAIL line naming the guards whenever a DuckBrain token dir exists, and (DF-H3-48) degrades to the same disclosed token-less SKIP the composite takes when none does (single quotes here, not backticks: a backtick inside this double-quoted recipe would command-substitute and recursively re-invoke make verify — QA'd in tick-524), and only H3_ALLOW_UNVERIFIED=1 accepts the degraded run explicitly ('PASS (local degrade: M UNVERIFIED accepted via H3_ALLOW_UNVERIFIED)'), the same absent-substrate vocabulary the guards themselves use. The census mirrors the guards' degrade predicates (token/jq/curl/python3/board/args) and does not re-fetch the tree, so a reachable-but-truncated or unparseable DuckBrain answer remains the guards' own runtime UNVERIFIED output. Negative proof: make verify-verdict-census-selftest.
+[rc=0]
+
+=== doctrine page exists
+$ ls -la docs/traceability-doctrine.md
+-rw-rw-r-- 1 kara kara 5146 Nov 25 11:25 docs/traceability-doctrine.md
+[rc=0]
+
+=== F2 premise: inbound refs to the doctrine page from the reader corpus
+$ git grep -n 'traceability-doctrine' -- '*.md' '*.html' '*.yml' | grep -v '^docs/traceability-doctrine.md' ; echo "__rc=$?"
+__rc=1
+[rc=0]
+
+=== F2 control: pages that ARE linked (same census shape)
+$ git grep -c 'observability-spec' -- '*.md' '*.html' | head -5; echo '--'; git grep -c 'docs/releases.md' -- '*.md' '*.html' | head -5
+.coding-hermes/dogfood-log.md:2
+.coding-hermes/evidence/h3-dogfood-2026-12-02-17-39-03/INDEX.md:1
+README.md:2
+docs/dogfood/2026-11-23-h3-docs-integration.md:3
+docs/index.html:1
+--
+CHANGELOG.md:3
+CONTRIBUTING.md:1
+README.md:2
+docs/dogfood/2026-09-29-h3-docs-integration.md:1
+docs/dogfood/2026-11-23-h3-docs-integration.md:2
+[rc=0]
+
+=== inbound census (shipped checker) over docs/, with control arms
+corpus files: 28   internal edges: 16
+
+--- ZERO inbound internal refs ---
+  docs/board/commit-repo-provenance-H3-PM-003.md
+  docs/board/count-pinning.md
+  docs/board/criterion-scoping.md
+  docs/board/evidence-repair-H3-PM-001.md
+  docs/board/id-reuse-policy.md
+  docs/board/pm-ledger-reconciliation.md
+  docs/board/qa-h3-8-pending-row-evidence-audit.md
+  docs/board/qa-lane-standin-row-recovery.md
+  docs/board/standin-workdir-board-resolution.md
+  docs/release-readiness-2026-11-27.md
+  docs/traceability-doctrine.md
+  docs/verification/df-h3-13-config-path.md
+  docs/verification/gap-075-load-hygiene.md
+orphan count: 13
+
+--- CONTROL pages (must show inbound refs) ---
+  docs/observability-spec.md: 1 inbound ['README.md']
+  docs/releases.md: 2 inbound ['CHANGELOG.md', 'README.md']
+
+--- decision rule ---
+A zero is a finding only when (a) the corpus excluded non-reader trees, (b) the control
+shows hits, and (c) no excluded corpus is the page's intended home. State the exclusion
+list in the row so the worker can re-run the same census.
+[rc=0]
+
+=== link census (shipped checker)
+root: /home/kara/get-h3/h3
+markdown files scanned: 89 (excluded: .git, .gitreins, node_modules, .venv, venv, dist, build, target, .coding-hermes/board/evidence)
+dead relative links: 1
+distinct dead targets: 1
+  resolve by suffix swap [('.md', '.spec.md')]: 0   <- mechanical generator class
+  resolve neither way: 1   <- pages never captured; needs a manifest, not a rewrite
+by top-level path:
+        1  specs
+SAMPLE specs/25-Conformance-Certification.md -> ...  [no renamed sibling (never captured)]
+[rc=0]
+
+=== F3 premise: the doctrine never mentions the marker convention
+$ grep -nci 'marker' docs/traceability-doctrine.md; echo "marker_lines=$(grep -nci 'marker' docs/traceability-doctrine.md)"; echo "token_lines=$(grep -c 'ch:tra''ce' docs/traceability-doctrine.md)"; grep -n 'four links\|trace contract' docs/traceability-doctrine.md | head -5
+0
+marker_lines=0
+token_lines=0
+3:**The public trace contract.** Work in this repository is traceable through four
+[rc=0]
+
+=== F3 control: the repo's own commits DO carry row markers
+$ c=$(git log --format='%h' --grep='ch:tra''ce row=' | wc -l); echo "commits_with_row_marker=$c"; git log --format='%h %s' --grep='ch:tra''ce row=' | head -3
+commits_with_row_marker=77
+4bafee1 docs(h3): file DOC-46/DOC-47 from the h3-docs audit tick; re-pin board header
+2205be0 board: file DOC-42 — h3-docs audit delivery 4 (observability-spec unreachable)
+c1c342b board: file DOC-40 + DOC-41 — h3-docs audit delivery 3 (trace-contract page absent, marker residue in tracked files)
+[rc=0]
+
+=== F3: a real marker footer's FIELD SET, resolved verbatim (worked example the page could cite)
+$ n=$(git log -1 --format=%B 4bafee1 | grep -c 'row=DOC-46'); echo "marker_lines_in_4bafee1=$n"; git log -1 --format=%B 4bafee1 | grep 'row=DOC-46' | grep -o '[a-z_]*=' | sort -u | tr '\n' ' '; echo
+marker_lines_in_4bafee1=1
+commit= doc= evidence= memory= prompt= row= spec= test= verdict= wave= witness= 
+[rc=0]
+
+=== F1 premise: doctrine verify-guard list (line 118) vs the Makefile's ten
+$ sed -n '112,123p' docs/traceability-doctrine.md; echo '--- Makefile prereqs ---'; sed -n '374,376p' Makefile
+## 5. Re-running the local gates
+
+The checks that gate docs and board changes here are `make` targets, runnable in
+any clone:
+
+```bash
+make verify        # composite: docs, specs, counts, tags, json fences, board header
+make verify-docs   # docs checks only
+```
+
+A row that claims a docs fix closed green should re-verify under these targets
+at the commit the row names.
+--- Makefile prereqs ---
+verify-prereqs: verify-prereqs-early verify-verdict-census
+
+verify-prereqs-early: verify-docs verify-specs verify-count verify-tags verify-json-fences verify-qa-target verify-tick-chain verify-board-header verify-commit-msg
+[rc=0]
+
+=== F1 control: README names all ten (the correct enumeration)
+$ echo "README_guard_names=$(sed -n '295p' README.md | grep -o 'verify-[a-z-]*' | sort -u | wc -l)"; sed -n '295p' README.md | grep -o 'verify-[a-z-]*' | sort -u
+README_guard_names=11
+verify-board-header
+verify-commit-msg
+verify-count
+verify-docs
+verify-json-fences
+verify-qa-target
+verify-specs
+verify-tags
+verify-telemetry
+verify-tick-chain
+verify-verdict-census
+[rc=0]
+
+=== F1: guard names present in CONTRIBUTING and in the doctrine page
+$ for f in CONTRIBUTING.md docs/traceability-doctrine.md; do echo "-- $f"; grep -o 'verify-qa-target\|verify-tick-chain\|verify-board-header\|verify-commit-msg\|verify-verdict-census' $f | sort | uniq -c; echo "count=$(grep -o 'verify-qa-target\|verify-tick-chain\|verify-board-header\|verify-commit-msg\|verify-verdict-census' $f | sort -u | wc -l)"; done
+-- CONTRIBUTING.md
+      1 verify-qa-target
+      2 verify-tick-chain
+count=2
+-- docs/traceability-doctrine.md
+count=0
+[rc=0]
+
+=== F4 premise: h3-pm-usage present-tense counts vs the live board
+$ sed -n '117,120p;129,131p' skills/h3-pm-usage/SKILL.md; python3 -c "
+import json
+rows=[json.loads(l) for l in open('.coding-hermes/board/tasks.jsonl') if l.strip()]
+print('board_rows',len(rows))
+print('superseded_by_self_reference',sum(1 for r in rows if r.get('superseded_by')==r.get('id')))
+print('rows_with_commit_repo',sum(1 for r in rows if r.get('commit_repo')))
+"
+2. **`superseded_by` must point at the CANONICAL row, never at the row itself.**
+   Four rows on this board say `superseded_by == id` (self-reference), which
+   leaves the reader unable to tell which row won. When marking a duplicate,
+   name the surviving id.
+5. **Quote counts with a timestamp.** Closure notes age: `H3-PM-003` says "six
+   of 188 rows carry `commit_repo`", the live count is 7. Say "at commit X" or
+   let the verifier recompute.
+board_rows 760
+superseded_by_self_reference 0
+rows_with_commit_repo 25
+[rc=0]
+
+=== DOC-46 existing row (owner of the incomplete guard-list mechanism)
+$ jq -c 'select(.id=="DOC-46") | {id,status,priority,acceptance_criteria}' .coding-hermes/board/tasks.jsonl
+{"id":"DOC-46","status":"pending","priority":"P4","acceptance_criteria":"Run `cd /home/kara/get-h3/h3 && sed -n '77,92p' CONTRIBUTING.md` — the guard list names all ten guards (verify-docs, verify-specs, verify-count, verify-tags, verify-json-fences, verify-qa-target, verify-tick-chain, verify-board-header, verify-commit-msg, verify-verdict-census), by target name or by an unambiguous check name paired with its target.\nFalsifiable arms, all currently failing: `grep -c 'board-header' CONTRIBUTING.md` >= 1 (0 today); `grep -c 'verdict.census' CONTRIBUTING.md` >= 1 (0 today); `grep -c 'verify-tags' CONTRIBUTING.md` >= 1 (1 today, so it must stay >= 1).\nRegression arms: `make verify-docs` still PASSes; `git diff --stat` touches CONTRIBUTING.md only."}
+[rc=0]
+
+=== marker-integrity checker over the repo (pre-existing violations; NOT this delivery's)
+$ python3 trace_marker_check.py .   (full output: marker-check-20261202-d2.txt)
+TRACE-MARKER VIOLATIONS in . (32):
+  - R2 evidence path does not resolve | NEVER-DONE:2 | /tmp/h3-tick-847-event.json
+violation_lines=20
+[rc=1]
+
+=== transcript end
