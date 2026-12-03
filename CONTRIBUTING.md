@@ -78,18 +78,41 @@ with the required layout and bootstrap command.
 
 `make verify` (which needs only `make`, `git`, `awk`, `jq`, `curl`, `python3`,
 POSIX shell/coreutils and a usable temp directory) is a
-docs + repo-consistency check only: docs-link resolution, spec-index vs. files,
-the canonical compliance-test count, json-fence payloads, the QA-target
-contract guard, the DuckBrain tick-chain drift census (H3-GAP-098), and the
-commit-message skip-directive guard. It executes **no
-SDK code** — a green `make verify` on a bare clone exercises none of the
-round-trip suite above. Use `make verify-all` when you want both in one command.
+docs + repo-consistency check only. It runs ten guard targets:
 
-The tick-chain census is the one check that reaches outside the repo: it probes
-DuckBrain on `localhost:3000` read-only (see `make verify-tick-chain`). When the
-service, `jq`, `curl`, the token file or the board header is absent it prints an
-explicit `UNVERIFIED` and exits 0 (`make verify` reports this as a disclosed
-SKIP, not a pass) — absent tooling is UNVERIFIED, never a pass.
+- `verify-docs` — documentation link resolution.
+- `verify-specs` — the spec index and the files in `specs/` agree.
+- `verify-count` — the canonical compliance-test count.
+- `verify-tags` — the `docs/releases.md` tags table against the tags git has.
+- `verify-json-fences` — JSON payloads inside fenced code blocks.
+- `verify-qa-target` — the QA-target contract guard.
+- `verify-tick-chain` — the DuckBrain tick-chain drift census (H3-GAP-098).
+- `verify-board-header` — board-header self-consistency; it requires
+  `make board-close` before the board commit.
+- `verify-commit-msg` — the commit-message skip-directive guard.
+- `verify-verdict-census` — the composite DuckBrain verdict census, which
+  refuses an `ALL PASS` over a substrate whose guards reported `UNVERIFIED`.
+
+It executes **no SDK code** — a green `make verify` on a bare clone exercises
+none of the round-trip suite above. Use `make verify-all` when you want both in
+one command.
+
+Two guards reach outside the repo. `verify-tick-chain` probes DuckBrain on
+`localhost:3000` read-only (see `make verify-tick-chain`); when the service,
+`jq`, `curl`, the token file or the board header is absent it prints an explicit
+`UNVERIFIED` and exits 0 (`make verify` reports this as a disclosed SKIP, not a
+pass) — absent tooling is UNVERIFIED, never a pass. `verify-verdict-census`
+re-derives the DuckBrain guards' `UNVERIFIED` conditions read-only and does not
+re-fetch the tree: on a machine with no DuckBrain token directory it takes the
+same disclosed token-less SKIP as the composite, while a token directory present
+alongside unverified guards fails `make verify` unless `H3_ALLOW_UNVERIFIED=1`
+accepts the degraded run explicitly.
+
+`make board-close` is not itself part of `make verify`: verify is read-only and
+safe on a fresh clone, while `make board-close` writes line 1 of
+`.coding-hermes/board/board.jsonl`. `verify-board-header` requires
+`make board-close` before the board commit so the published header names the
+commit it belongs to and fresh clones stay green.
 
 ### Why CI only runs this on `integration/roundtrip/**`
 

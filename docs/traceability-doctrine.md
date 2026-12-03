@@ -115,7 +115,7 @@ The checks that gate docs and board changes here are `make` targets, runnable in
 any clone:
 
 ```bash
-make verify        # composite: docs, specs, counts, tags, json fences, board header
+make verify        # composite: docs (verify-docs), specs (verify-specs), counts (verify-count), tags (verify-tags), json fences (verify-json-fences), board header (verify-board-header), QA target (verify-qa-target), tick chain (verify-tick-chain), commit message (verify-commit-msg), verdict census (verify-verdict-census)
 make verify-docs   # docs checks only
 ```
 
