@@ -1,0 +1,117 @@
+# h3-docs audit — delivery 3 — tick h3-ops-2026-12-02-22-04-20
+# target: /home/kara/get-h3/h3
+# generated: 2026-12-03T01:32:16Z
+# purpose: measure whether CHANGELOG's dated v0.3.1 section corresponds to a published ref,
+#          and whether the existing tags guard can see the contradiction.
+
+$ git rev-parse HEAD
+d10cc4a0db4078144e6e2a4426772d3e9feee362
+[rc=0]
+
+$ git status --short --branch
+## main...origin/main
+?? .coding-hermes/evidence/h3-ops-2026-12-02-22-04-20/docs-audit-transcript-delivery3.txt
+[rc=0]
+
+$ git log -1 --format=%H %cI %s
+d10cc4a0db4078144e6e2a4426772d3e9feee362 2026-12-02T19:23:34-05:00 docs(h3): file DOC-42-R2/DOC-48/DOC-49 and widen DOC-46 — h3-docs audit, delivery 2 of tick h3-ops-2026-12-02-22-04-20
+[rc=0]
+
+== published CHANGELOG head ==
+$ bash -c git show origin/main:CHANGELOG.md | sed -n '1,12p'
+# Changelog
+
+All notable changes to the H3 protocol and umbrella project.
+
+## [v0.3.1] — 2026-11-24
+
+Patch-candidate sweep since v0.3.0: docs/audit fixes from the 2026-10-25..10-28
+review-lane and stand-in PM cycles. No protocol, SDK, or CLI behavior changes.
+
+### Fixed
+- `DEPLOY.md` health-route example pointed at a non-existent endpoint; corrected
+  to the live `/v1/health` path verified against a running harness
+[rc=0]
+
+== bare dated v0.3.1 heading on the published tip (1 = present) ==
+$ bash -c git show origin/main:CHANGELOG.md | grep -c '^## \[v0\.3\.1\] — 2026-11-24'
+1
+[rc=0]
+
+== local refs ==
+$ bash -c git tag -l 'v0.3.1' | wc -l
+0
+[rc=0]
+
+$ bash -c git tag -l
+v0.1.0
+v0.2.0
+v0.3.0
+[rc=0]
+
+== remote refs (official out-of-band reading) ==
+$ bash -c git ls-remote --tags origin 'v0.3.1' | wc -l
+0
+[rc=0]
+
+$ git ls-remote --tags origin
+30c2c000e8ee1271a6c8cda7d85505b30ab798bf	refs/tags/v0.1.0
+482a316707c78009bd1d72adc174561fcfd5ada9	refs/tags/v0.1.0^{}
+c01cb1683c443621972606b8a12aba9f2b5d0fdc	refs/tags/v0.2.0
+11107682c2665342d7ee4cccc41747a9d692eba6	refs/tags/v0.2.0^{}
+b96c2f5c054083cf145cd725491460b0c8f3fbf6	refs/tags/v0.3.0
+32196515a7cd986e1b6acce17b42e724848aa697	refs/tags/v0.3.0^{}
+[rc=0]
+
+== GitHub Release object ==
+$ gh release view v0.3.1 --repo get-h3/h3
+release not found
+[rc=1]
+
+== releases.md Tags table and its v0.3.1 mentions ==
+$ bash -c sed -n '52,70p' docs/releases.md
+outbound network. When the DuckBrain substrate is absent, the census guards
+report a disclosed SKIP/UNVERIFIED naming what was not proven, never a silent
+pass):
+
+| Target | Proves | Does not prove |
+|--------|--------|----------------|
+| `verify-docs` | every relative `.md` link in `README.md` and `specs/_index.md` resolves to a file in the repo | that linked files' content is correct |
+| `verify-specs` | every spec file under `specs/` is listed in `specs/_index.md`, and every listed spec exists | that spec prose matches implementation |
+| `verify-count` | the compliance-test count (48) in `scripts/test-count.txt` agrees with the sibling battery and the per-region lists in specs 05/09/25; no current-state doc quotes a retired count | that any listed test passes |
+| `verify-tags` | the `## Tags` table in this file names exactly the tag set git reports — `git ls-remote --tags origin`, degrading to `git tag -l` when origin is unreachable (the verdict then reads `PASS (local degrade)`); a pushed tag missing from the table, or a table row naming a tag git does not have, fails. Negative proof: `sh scripts/check-tags-table.sh --selftest` | that a listed Release object exists (RELEASE-H3-002 is checked by the driver, not here) |
+| `verify-json-fences` | every JSON fenced block in the tracked markdown parses, and an abbreviated payload says so on the failing line | that payloads are semantically correct |
+| `verify-qa-target` | the QA target is a real checkout of THIS repo — zero cells is UNVERIFIED, never a pass | that QA cells exist or passed |
+| `verify-commit-msg` | the HEAD commit message carries no workflow-skip directive | that earlier commits are clean |
+
+**DuckBrain verification** (read-only over HTTP; UNVERIFIED when their substrate
+is absent — never silent green):
+
+| Target | Proves | Does not prove |
+|--------|--------|----------------|
+[rc=0]
+
+$ bash -c grep -c 'v0\.3\.1' docs/releases.md
+0
+[rc=1]
+
+== release gate records NO-GO ==
+$ bash -c grep -n 'v0\.3\.1' docs/release-readiness-2026-11-27.md
+10:Decision: NO-GO / no tag or Release mutation. The cut is not authorized: RELEASE-H3-014 remains an owner gate for v0.4.0 versus the v0.3.1 override. The mechanical gate is also red at the current candidate: make verify exits 2 because both DuckBrain census readers report missing /tick/576, /tick/577, /tick/578 and the board header guard reports missing event records 576, 577, 578. scripts/release.sh --dry-run exits 1 on the same gate. No tag was created, moved, or pushed.
+12:Census: strict conventional-commit census b96c2f5c054083cf145cd725491460b0c8f3fbf6..32b2a00e658f8f42c64ec24d291d45d517be44b2, non-merge total 428, buckets: feat 1, fix 24, perf 3, docs 51, chore 24, ci 1, style 1, test 1, other_conventional 297, non_conventional 25. Breaking subjects 0; BREAKING CHANGE footers 0. Proposed semver is MINOR v0.4.0, not PATCH v0.3.1. The feature is 64edea3 (verify-guard telemetry). Product-path comparison from the prior verified commit 2cedd8148d15612e989164660421610d2fd69bbe to candidate has 14 non-board/non-gitreins/verification/QA-evidence paths, including Makefile, workflows, docs, integration, and scripts; this is not a bookkeeping-only tip move.
+28:Unblock path: foreman/owner must repair and verify REVIEW-H3-003 without duplicate filing; owner must record the RELEASE-H3-014 ruling and follow-up release row naming v0.4.0 or a v0.3.1 waiver; re-run make verify and the repository dry-run on the resulting candidate; dispatch both workflows on the exact authorized release SHA and inspect every job/step; obtain candidate-bound GitReins/dogfood evidence where required; then use scripts/release.sh only in an explicitly authorized cut pass. Major/breaking confirmation is not required because the proposed bump is minor, but the owner version ruling is required by the existing release contract.
+[rc=0]
+
+== the existing tags guard is blind to CHANGELOG headings ==
+$ make verify-tags
+make verify: release tags-table guard (docs/releases.md vs git, DF-H3-44)
+check-tags-table: PASS — docs/releases.md tags table matches all 3 tag(s) at origin [git ls-remote --tags origin]
+[rc=0]
+
+== reader-facing local link/anchor audit (delivery 3) ==
+$ python3 /home/kara/.hermes/stand-in/docs/h3/linkcheck-20261202.py
+files=22 local_refs_checked=77 broken=0 fragments=0
+[rc=0]
+
+== endpoint of this audit (doc/source surface covered) ==
+22 reader-facing files; outbound local links and in-page fragments are checked above.
