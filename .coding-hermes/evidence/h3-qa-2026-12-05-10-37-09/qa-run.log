@@ -1,0 +1,7 @@
+HARNESS-COMPOSE=ok
+HARNESS_NODE=ok
+QA-DEXDAT-CORE-15 teardown: removed compose leftovers before the docker legs:
+teardown: rm battery container 03f6809bf782
+teardown: rm battery container 535942f7938a
+teardown: rm battery container a4e15575463b
+CELLS-DONE

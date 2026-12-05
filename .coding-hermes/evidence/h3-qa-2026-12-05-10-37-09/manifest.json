@@ -1,0 +1,38 @@
+{
+  "tick": "h3-qa-2026-12-05-10-37-09",
+  "run_id": "qa-20261205T104858Z",
+  "lane": "h3-qa",
+  "project": "h3",
+  "target": "/home/kara/get-h3/h3",
+  "tested_sha": "9bef4b928440a59f7e73b75242eafa2e4ba6b5d5",
+  "tested_tree": "2fd4894c436e2a3bf26f2cb04366cd58fc1177db",
+  "archive_sha256": "18d18fac04c71e8225febfe6c9fb175b04a6a3efcde13b60357f0976bec29d9d",
+  "agent": "c5d093bc",
+  "server": "bunker-drs-01",
+  "launched": "2026-12-05T10:42:14Z",
+  "collected": "2026-12-05T10:50:03Z",
+  "evidence_sha256": "0accca620b5933b35dcda2292358d1cab7e3158d41999d7c150873a3871e3002",
+  "evidence_rows": 28,
+  "distinct_cells": 20,
+  "counts": {
+    "OK": 14,
+    "FAIL": 4,
+    "INFO": 1,
+    "N/A": 4,
+    "SKIPPED": 2,
+    "UNVERIFIED": 2,
+    "WARN": 1
+  },
+  "harness": {
+    "path": "/home/kara/.hermes/scripts/bunker-qa.sh",
+    "sha256": "f54a9b9d5da082b75bdbbaaf47c6bbb530af209b30914351179d3fc23b4a49e2",
+    "mtime": "2026-12-05 03:07:34 -0500",
+    "bytes": 435957
+  },
+  "teardown": {
+    "pre_collect_receipt": "bunker exec c5d093bc --server bunker-drs-01 -- pgrep -af qa-run.sh (rc=0)",
+    "collect": "COLLECTED agent=c5d093bc rows=24",
+    "post_destroy_exec": "bunker exec c5d093bc --server bunker-drs-01 -- true -> not_found",
+    "post_destroy_list": "bunker list --server bunker-drs-01 --status all -> No agents found"
+  }
+}

@@ -1,0 +1,40 @@
+make verify-roundtrip: cross-language round-trip code suite (stages a workspace; sibling SDKs reused locally or fetched at integration/roundtrip/siblings.lock pins)
+bash integration/roundtrip/roundtrip.sh 
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  WORKSPACE: resolve sibling SDKs (self-contained run)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Declared temporary workspace: /tmp/h3-roundtrip-siblings-dEuWnJ (removed on exit)
+h3 checkout: /home/bunker-c5d093bc/qa-h3
+repo base:   https://github.com/get-h3/
+pins:        /home/bunker-c5d093bc/qa-h3/integration/roundtrip/siblings.lock
+  sdk-python: d507ecd297bd6b2d175697fe2aae2f1823a60834 (source=fetched url=https://github.com/get-h3/sdk-python.git ref=d507ecd297bd6b2d175697fe2aae2f1823a60834 head=d507ecd297bd6b2d175697fe2aae2f1823a60834)
+  sdk-go: 639106c812a9d5182c423a481260dd172adde920 (source=fetched url=https://github.com/get-h3/sdk-go.git ref=639106c812a9d5182c423a481260dd172adde920 head=639106c812a9d5182c423a481260dd172adde920)
+  sdk-typescript: d5d156f798db507ea44034f0debb61ee8766574a (source=fetched url=https://github.com/get-h3/sdk-typescript.git ref=d5d156f798db507ea44034f0debb61ee8766574a head=d5d156f798db507ea44034f0debb61ee8766574a)
+manifest: /tmp/h3-roundtrip-siblings-dEuWnJ/MANIFEST.txt
+# h3 round-trip sibling manifest (declared temporary workspace)
+# generated: 2026-12-05T10:46:08Z
+# h3 checkout: /home/bunker-c5d093bc/qa-h3
+# repo base:   https://github.com/get-h3/
+sdk-python d507ecd297bd6b2d175697fe2aae2f1823a60834 source=fetched url=https://github.com/get-h3/sdk-python.git ref=d507ecd297bd6b2d175697fe2aae2f1823a60834 head=d507ecd297bd6b2d175697fe2aae2f1823a60834
+sdk-go 639106c812a9d5182c423a481260dd172adde920 source=fetched url=https://github.com/get-h3/sdk-go.git ref=639106c812a9d5182c423a481260dd172adde920 head=639106c812a9d5182c423a481260dd172adde920
+sdk-typescript d5d156f798db507ea44034f0debb61ee8766574a source=fetched url=https://github.com/get-h3/sdk-typescript.git ref=d5d156f798db507ea44034f0debb61ee8766574a head=d5d156f798db507ea44034f0debb61ee8766574a
+staged suite: /tmp/h3-roundtrip-siblings-dEuWnJ/h3/integration/roundtrip
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SETUP: Python SDK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Installing Python SDK from /tmp/h3-roundtrip-siblings-dEuWnJ/sdk-python...
+integration/roundtrip/roundtrip.sh: line 438: uv: command not found
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.13-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /tmp/h3-roundtrip-siblings-dEuWnJ/sdk-python/.venv/bin/python3
+
+make: *** [Makefile:510: verify-roundtrip] Error 1

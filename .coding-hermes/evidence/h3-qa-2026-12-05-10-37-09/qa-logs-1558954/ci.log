@@ -1,0 +1,113 @@
+QA-6 hygiene: removed stale agent-workspace venv (/home/bunker-c5d093bc/qa-h3/.venv) before act replay
+time="2026-12-05T05:42:56-05:00" level=info msg="Using docker host 'unix:///run/bunker/c5d093bc/docker.sock', and daemon socket 'unix:///run/bunker/c5d093bc/docker.sock'"
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] ⭐ Run Set up job
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ] ⭐ Run Set up job
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ] 🚀  Start image=catthehacker/ubuntu:act-latest
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] 🚀  Start image=catthehacker/ubuntu:act-latest
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)] ⭐ Run Set up job
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)] 🚀  Start image=catthehacker/ubuntu:act-latest
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   🐳  docker pull image=catthehacker/ubuntu:act-latest platform= username= forcePull=true
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   🐳  docker pull image=catthehacker/ubuntu:act-latest platform= username= forcePull=true
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   🐳  docker pull image=catthehacker/ubuntu:act-latest platform= username= forcePull=true
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   🐳  docker create image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   🐳  docker create image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   🐳  docker create image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   🐳  docker run image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   🐳  docker run image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   🐳  docker run image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ✅  Success - Set up job
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   ✅  Success - Set up job
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ☁  git clone 'https://github.com/actions/checkout' # ref=v4
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   ☁  git clone 'https://github.com/actions/checkout' # ref=v4
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   ✅  Success - Set up job
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   ☁  git clone 'https://github.com/actions/checkout' # ref=v4
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ☁  git clone 'https://github.com/actions/checkout' # ref=v4
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   ☁  git clone 'https://github.com/actions/setup-go' # ref=v5
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] ⭐ Run Main Checkout umbrella repo
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   🐳  docker cp src=/home/bunker-c5d093bc/qa-h3/. dst=/home/bunker-c5d093bc/qa-h3
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   ✅  Success - Main Checkout umbrella repo [187.690093ms]
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] ⭐ Run Main Checkout sibling shim battery (parity source)
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   🐳  docker cp src=/home/bunker-c5d093bc/.cache/act/actions-checkout@v4/ dst=/var/run/act/actions/actions-checkout@v4/
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-checkout@v4/dist/index.js] user= workdir=
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ☁  git clone 'https://github.com/actions/checkout' # ref=v4
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   ❗  ::error::Input required and not supplied: token
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] Failed but continue next step
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   ❌  Failure - Main Checkout sibling shim battery (parity source) [677.315544ms]
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] ⭐ Run Main Verify the compliance-test count is single-sourced and current
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   🐳  docker exec cmd=[bash -e /var/run/act/workflow/2] user= workdir=
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   | check-test-count: sibling shim battery not present — parity check skipped
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   | check-test-count: specs/05 category list sums to 48
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   | check-test-count: specs/25 region list sums to 48
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   | check-test-count: specs/25 report summary agrees with 48
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   | check-test-count: specs/09 region list sums to 48
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   | check-test-count: PASS — canonical compliance-test count is 48; no stale count literals in current-state docs
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   ✅  Success - Main Verify the compliance-test count is single-sourced and current [214.610251ms]
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] ⭐ Run Post Checkout sibling shim battery (parity source)
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-checkout@v4/dist/index.js] user= workdir=
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   ✅  Success - Post Checkout sibling shim battery (parity source) [197.286856ms]
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] ⭐ Run Complete job
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] Cleaning up container for job Compliance-test count guard
+[Deploy to GitHub Pages/Compliance-test count guard                                      ]   ✅  Success - Complete job
+[Deploy to GitHub Pages/Compliance-test count guard                                      ] 🏁  Job succeeded
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   ☁  git clone 'https://github.com/actions/setup-python' # ref=v5
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ☁  git clone 'https://github.com/actions/checkout' # ref=v4
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   ☁  git clone 'https://github.com/actions/setup-node' # ref=v4
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ☁  git clone 'https://github.com/actions/setup-go' # ref=v5
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)] ⭐ Run Main Checkout ONLY h3 (no sibling SDK checkouts)
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   🐳  docker cp src=/home/bunker-c5d093bc/.cache/act/actions-checkout@v4/ dst=/var/run/act/actions/actions-checkout@v4/
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-checkout@v4/dist/index.js] user= workdir=
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ☁  git clone 'https://github.com/actions/setup-python' # ref=v5
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   ❗  ::error::Input required and not supplied: token
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   ❌  Failure - Main Checkout ONLY h3 (no sibling SDK checkouts) [681.493148ms]
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)] exitcode '1': failure
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)] ⭐ Run Post Checkout ONLY h3 (no sibling SDK checkouts)
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-checkout@v4/dist/index.js] user= workdir=
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   ✅  Success - Post Checkout ONLY h3 (no sibling SDK checkouts) [217.632535ms]
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)] ⭐ Run Complete job
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)]   ✅  Success - Complete job
+[H3 Cross-Language Round-Trip Verification/Fresh clone (h3 only, pinned siblings fetched)] 🏁  Job failed
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ☁  git clone 'https://github.com/actions/setup-node' # ref=v4
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ] ⭐ Run Main Checkout umbrella repo
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   🐳  docker cp src=/home/bunker-c5d093bc/.cache/act/actions-checkout@v4/ dst=/var/run/act/actions/actions-checkout@v4/
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-checkout@v4/dist/index.js] user= workdir=
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ❗  ::error::Input required and not supplied: token
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ❌  Failure - Main Checkout umbrella repo [657.682177ms]
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ] exitcode '1': failure
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ] ⭐ Run Post Checkout umbrella repo
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-checkout@v4/dist/index.js] user= workdir=
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ✅  Success - Post Checkout umbrella repo [190.858468ms]
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ] ⭐ Run Complete job
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ]   ✅  Success - Complete job
+[H3 Cross-Language Round-Trip Verification/Python ↔ Go Round-Trip                        ] 🏁  Job failed
+[Deploy to GitHub Pages/deploy                                                           ] ⭐ Run Set up job
+[Deploy to GitHub Pages/deploy                                                           ] 🚀  Start image=catthehacker/ubuntu:act-latest
+[Deploy to GitHub Pages/deploy                                                           ]   🐳  docker pull image=catthehacker/ubuntu:act-latest platform= username= forcePull=true
+[Deploy to GitHub Pages/deploy                                                           ]   🐳  docker create image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Deploy to GitHub Pages/deploy                                                           ]   🐳  docker run image=catthehacker/ubuntu:act-latest platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Deploy to GitHub Pages/deploy                                                           ]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Deploy to GitHub Pages/deploy                                                           ]   ✅  Success - Set up job
+[Deploy to GitHub Pages/deploy                                                           ]   ☁  git clone 'https://github.com/actions/configure-pages' # ref=v4
+[Deploy to GitHub Pages/deploy                                                           ]   ☁  git clone 'https://github.com/actions/upload-pages-artifact' # ref=v3
+[Deploy to GitHub Pages/deploy                                                           ] ⭐ Run Pre Upload artifact
+[Deploy to GitHub Pages/deploy                                                           ]   ☁  git clone 'https://github.com/actions/upload-artifact' # ref=v4
+[Deploy to GitHub Pages/deploy                                                           ]   ✅  Success - Pre Upload artifact [14.267733864s]
+[Deploy to GitHub Pages/deploy                                                           ]   ☁  git clone 'https://github.com/actions/deploy-pages' # ref=v4
+[Deploy to GitHub Pages/deploy                                                           ] ⭐ Run Main actions/checkout@v4
+[Deploy to GitHub Pages/deploy                                                           ]   🐳  docker cp src=/home/bunker-c5d093bc/qa-h3/. dst=/home/bunker-c5d093bc/qa-h3
+[Deploy to GitHub Pages/deploy                                                           ]   ✅  Success - Main actions/checkout@v4 [184.138805ms]
+[Deploy to GitHub Pages/deploy                                                           ] ⭐ Run Main Setup Pages
+[Deploy to GitHub Pages/deploy                                                           ]   🐳  docker cp src=/home/bunker-c5d093bc/.cache/act/actions-configure-pages@v4/ dst=/var/run/act/actions/actions-configure-pages@v4/
+[Deploy to GitHub Pages/deploy                                                           ]   🐳  docker exec cmd=[/opt/acttoolcache/node/24.23.0/x64/bin/node /var/run/act/actions/actions-configure-pages@v4/dist/index.js] user= workdir=
+[Deploy to GitHub Pages/deploy                                                           ]   | (node:32) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+[Deploy to GitHub Pages/deploy                                                           ]   | (Use `node --trace-deprecation ...` to show where the warning was created)
+[Deploy to GitHub Pages/deploy                                                           ]   ❗  ::error::Get Pages site failed. Please verify that the repository has Pages enabled and configured to build using GitHub Actions, or consider exploring the `enablement` parameter for this action.
+[Deploy to GitHub Pages/deploy                                                           ]   ❗  ::error::Error: Parameter token or opts.auth is required
+[Deploy to GitHub Pages/deploy                                                           ]   ❌  Failure - Main Setup Pages [297.551979ms]
+[Deploy to GitHub Pages/deploy                                                           ] exitcode '1': failure
+[Deploy to GitHub Pages/deploy                                                           ] ⭐ Run Complete job
+[Deploy to GitHub Pages/deploy                                                           ]   ✅  Success - Complete job
+[Deploy to GitHub Pages/deploy                                                           ] 🏁  Job failed
+Error: Job 'Python ↔ Go Round-Trip' failed
