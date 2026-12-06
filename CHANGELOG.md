@@ -2,7 +2,11 @@
 
 All notable changes to the H3 protocol and umbrella project.
 
-## [v0.3.1] — 2026-11-24
+## [Unreleased — v0.3.1 candidate] — 2026-11-24
+
+Not tagged and not released; the release decision is recorded in
+docs/release-readiness-2026-11-27.md (Decision: NO-GO; RELEASE-H3-014 is the
+open owner gate for v0.4.0 versus this v0.3.1 override).
 
 Patch-candidate sweep since v0.3.0: docs/audit fixes from the 2026-10-25..10-28
 review-lane and stand-in PM cycles. No protocol, SDK, or CLI behavior changes.

@@ -1,0 +1,72 @@
+DOC-50 verification transcript — CHANGELOG.md v0.3.1 unreleased-candidate marking
+Date: 2026-12-06
+Workdir: /home/kara/get-h3/h3 (branch main)
+Performed by: coding-hermes worker (Hermes, glm-5.3-flash)
+All outputs pasted verbatim from live execution.
+
+=== FIRST — re-read live state ===
+
+$ cd /home/kara/get-h3/h3 && git ls-remote --tags origin 'v0.3.1'; echo "---tag-exit:$?"; gh release view v0.3.1 --repo get-h3/h3; echo "---release-exit:$?"; git status --short; git log --oneline -1
+
+---tag-exit:0
+release not found
+---release-exit:1
+1e30932 chore(lifecycle): SDKPY-GAP-069 complete — final evidence binding df8f9102 (tier1 PASS, tier2 skip disclosed)
+
+Interpretation: `git ls-remote --tags origin 'v0.3.1'` printed NO output (no
+v0.3.1 tag exists at origin; exit 0 = remote contact succeeded, empty match set).
+`gh release view v0.3.1` -> "release not found" (exit 1). `git status --short`
+printed nothing (clean tree). The stop-condition ("tag now EXISTS") did NOT
+fire; the edit branch applies.
+
+=== Acceptance arms ===
+
+--- A1 ---
+$ sed -n '5p' CHANGELOG.md | grep -Ec '^## \[v0\.3\.1\] — 2026-11-24'
+0
+(A1_exit=1 — grep found no match; required: prints 0. PASS)
+
+--- A2 ---
+$ sed -n '5,12p' CHANGELOG.md | grep -Eci 'unreleased|not (yet )?released|no v?0\.3\.1 tag'
+2
+(A2_exit=0; required: >= 1. PASS)
+
+--- A3 ---
+$ sed -n '5,14p' CHANGELOG.md | grep -Ec 'RELEASE-H3-014|release-readiness-2026-11-27'
+1
+(A3_exit=0; required: >= 1. PASS — both tokens appear on the same wrapped line)
+
+--- A4 ---
+$ grep -c 'Patch-candidate sweep' CHANGELOG.md
+1
+(A4_exit=0; required: prints 1. PASS)
+
+--- A5 ---
+$ git diff --stat
+ CHANGELOG.md | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+(A5_exit=0; required: CHANGELOG.md only. PASS — evidence file was untracked at
+ the time this arm ran, so it does not appear in `git diff --stat`)
+
+=== Gates ===
+
+$ make verify-tags
+make verify: release tags-table guard (docs/releases.md vs git, DF-H3-44)
+check-tags-table: PASS — docs/releases.md tags table matches all 3 tag(s) at origin [git ls-remote --tags origin]
+verify-tags_exit=0
+
+$ make verify-docs
+make verify: docs-link check
+make verify: docs-link check PASS
+verify-docs_exit=0
+
+=== Change made (CHANGELOG.md only) ===
+
+- Line 5 heading replaced: `## [v0.3.1] — 2026-11-24` ->
+  `## [Unreleased — v0.3.1 candidate] — 2026-11-24`
+- One sentence added to the section body (immediately below the heading):
+  "Not tagged and not released; the release decision is recorded in
+  docs/release-readiness-2026-11-27.md (Decision: NO-GO; RELEASE-H3-014 is the
+  open owner gate for v0.4.0 versus this v0.3.1 override)."
+- No other section, sentence, or file touched. docs/releases.md, tags, GitHub
+  releases: NOT modified. No push, no tag, no release, no gitreins commands.
