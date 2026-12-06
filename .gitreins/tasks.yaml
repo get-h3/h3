@@ -1144,3 +1144,23 @@ tasks:
   status: complete
   created_at: '2026-12-03T13:28:57.013745+00:00'
   completed_at: '2026-12-03T13:44:11.741086+00:00'
+- id: SDKPY-GAP-069
+  title: sdk-python advertises retired 46-test battery in 8 prose refs; extend repo
+    count guard
+  criteria:
+  - 'PROOF: the committed receipt .coding-hermes/evidence/h3-foreman-2026-12-06-18-06-37/RECEIPT-SDKPY-GAP-069.md
+    exists in the graded tree and records: the sdk-python fix commit full sha and
+    its push parity 0 (git rev-list --count origin/main..HEAD); AC1 evidence that
+    grep -nE ''46 tests|40/46|46/46'' README.md CONTRIBUTING.md docs/integration-guide.md
+    scripts/serve_echo.py prints no lines at that tip; the re-measured naive-harness
+    battery TOTAL line with the exact working h3-test invocation; make verify-counts
+    exit 0 with its PASS verdict line; make test passing; and the guard red-proof
+    both directions (a stale 46 literal reintroduced in a scratch tree makes scripts/check-test-count.sh
+    exit 1, the fixed tree exits 0). PROOF: a live re-run of those two arms at the
+    named sdk-python tip reproduces the recorded results. PROOF: the umbrella board
+    row SDKPY-GAP-069 binds this evidence run id and names the satellite repo and
+    sha in worker_summary. FAILIF: any named artifact is missing from the graded tree.
+    FAILIF: a recorded exit code contradicts its live re-run. FAILIF: the board row
+    carries no bound evidence run.'
+  status: in_progress
+  created_at: '2026-12-06T18:12:51.454228+00:00'

@@ -1,0 +1,19 @@
+{
+  "scheduler_tick_id": "h3-foreman-2026-12-06-18-06-37",
+  "mode": "serial",
+  "wave_budget": 12,
+  "lane_rule": "h3 lane caps at one worker per tick; serial composition",
+  "workers": [
+    {
+      "row": "SDKPY-GAP-069",
+      "repo": "/home/kara/get-h3/sdk-python",
+      "branch": "main",
+      "base_sha": "8e06ba1",
+      "model": "glm-5.3-flash",
+      "provider": "zai-glm",
+      "brief": "/tmp/h3-foreman-2026-12-06-18-06-37-SDKPY-GAP-069-brief.md",
+      "gitreins_task": "SDKPY-GAP-069 (umbrella h3 lifecycle, in_progress)"
+    }
+  ],
+  "deferred_rows_this_tick": ["DF-H3-061 (P3 ROUTE row: owner is bunker board, filed inline in parallel; not an h3 code worker)"]
+}
