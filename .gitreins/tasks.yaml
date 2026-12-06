@@ -1234,3 +1234,29 @@ tasks:
   status: complete
   created_at: '2026-12-06T20:53:50.527807+00:00'
   completed_at: '2026-12-06T21:02:36.427666+00:00'
+- id: DOC-42-R2
+  title: Inbound link for docs/traceability-doctrine.md from a reader-facing page
+  criteria:
+  - 'In /home/kara/get-h3/h3 at the graded HEAD: (1) git grep -c ''traceability-doctrine''
+    -- README.md AGENTS.md CONTRIBUTING.md docs/index.html reports at least one total
+    inbound mention. (2) The inbound reference is one sentence or table row inside
+    exactly one of those four files; no new page created. (3) The task change set
+    touches ONLY that one linking file. (4) make verify-docs exits 0 at the graded
+    tip. (5) docs/traceability-doctrine.md exists at HEAD so the link resolves. FAILIF:
+    any of (1)-(5) fails, or the four reader-facing files still show zero traceability-doctrine
+    hits in aggregate.'
+  status: complete
+  created_at: '2026-12-06T21:17:26.686560+00:00'
+  completed_at: '2026-12-06T21:32:26.996113+00:00'
+- id: DOC-49
+  title: Drop stale board counts from skills/h3-pm-usage pitfalls
+  criteria:
+  - 'In /home/kara/get-h3/h3 at the graded HEAD: (1) grep -c ''Four rows on this board
+    say'' skills/h3-pm-usage/SKILL.md exits 0 printing 0. (2) grep -c ''the live count
+    is 7'' skills/h3-pm-usage/SKILL.md exits 0 printing 0. (3) Both pitfalls keep
+    their advice; any retained count is a dated measurement naming the census command,
+    never a bare present-tense number. (4) The task change set touches ONLY skills/h3-pm-usage/SKILL.md.
+    (5) make verify-docs exits 0 at the graded tip. FAILIF: any of (1)-(5) fails.'
+  status: complete
+  created_at: '2026-12-06T21:17:31.977103+00:00'
+  completed_at: '2026-12-06T21:39:52.029391+00:00'

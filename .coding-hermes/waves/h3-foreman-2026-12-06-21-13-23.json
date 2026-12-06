@@ -1,0 +1,46 @@
+{
+  "tick_id": "h3-foreman-2026-12-06-21-13-23",
+  "created_utc": "2026-12-06T21:20:00Z",
+  "project": "h3",
+  "workdir": "/home/kara/get-h3/h3",
+  "wave_budget": 12,
+  "wave_size": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "base_sha": "979fded",
+  "plan_review": {
+    "status": "CHANGES-executed",
+    "reviewer": "hermes -z --skills coding-hermes-cos,coding-hermes-writing",
+    "ruling": "CHANGES: establish an h3 initiative card covering both rows + cite card-to-row in both planes; h3 DuckBrain records support findings, no conflicting ruling; docs-audit namespace absent locally (disclosed).",
+    "correction_executed": "kanban card t_a3f10c42 minted (open) covering DOC-42-R2+DOC-49; intent quoted in both worker briefs; card id to be cited on both board rows at closeout",
+    "brief": "/tmp/h3-foreman-2026-12-06-21-13-23-cos-review.md",
+    "output": "/home/kara/.hermes/cache/scratch/h3-tick-20261206-2113/cos-ruling.txt",
+    "process": "proc_7c686668fd11"
+  },
+  "cos_plane": "no active kanban card covers DOC-42-R2/DOC-49; justified as docs-audit-lane findings (ch:trace provenance, COS gate-repair 2026-12-04)",
+  "workers": [
+    {
+      "task_id": "DOC-42-R2",
+      "worktree": "/home/kara/worktrees/h3-DOC-42-R2",
+      "branch": "wt/DOC-42-R2",
+      "brief": "/tmp/h3-foreman-2026-12-06-21-13-23-DOC-42-R2-brief.md",
+      "lifecycle": "dispatched",
+      "process": "proc_ef607ba82db0",
+      "pid": 1717933,
+      "gitreins_task": "created+started",
+      "kanban_card": "t_a3f10c42"
+    },
+    {
+      "task_id": "DOC-49",
+      "worktree": "/home/kara/worktrees/h3-DOC-49",
+      "branch": "wt/DOC-49",
+      "brief": "/tmp/h3-foreman-2026-12-06-21-13-23-DOC-49-brief.md",
+      "lifecycle": "dispatched",
+      "process": "proc_69bafb873fc1",
+      "pid": 1718013,
+      "gitreins_task": "created+started",
+      "kanban_card": "t_a3f10c42"
+    }
+  ],
+  "canonical_residue_preserved": []
+}
