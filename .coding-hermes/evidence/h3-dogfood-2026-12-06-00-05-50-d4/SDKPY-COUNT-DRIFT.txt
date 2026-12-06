@@ -1,0 +1,47 @@
+h3 dogfood tick 2026-12-06-00-05-50 delivery 4 — sibling count drift: sdk-python still advertises a 46-test battery
+Measured 2026-12-06 ~02:00Z against the live PyPI battery and the local checkout.
+
+Live battery (measured this tick, shim 0.2.0):
+
+    H3 Compliance Test Battery v0.2.0
+      Health & Protocol 7/7 | Process Basic Flows 8/8 | Decision Types 6/6
+      Result Handling 7/7 | Error & Edge Cases 15/15 | Stress & Performance 5/5
+      TOTAL 48/48 PASSED     (6 categories)
+    -> "46 tests across 6 categories" is FALSE at the current shim.
+
+sdk-python checkout: HEAD 8e06ba1 (git status clean except lane byproducts).
+Its own sweep commit dc632b8 is titled
+"fix(counts): battery 46 -> 48 (shim DF-H3-53 arms landed) — sweep prose + pin"
+and it updated the compliance figure in README.md:205 and minimal.py:8 to 48/48,
+but EIGHT current-tense references in four tracked files still say 46:
+
+    README.md:198      [get-h3/shim](...) — 46 tests across 6 categories).
+    README.md:209      a naive harness that drops them scores **40/46** (measured against a harness
+    CONTRIBUTING.md:140  scores well below 48/48 (README measures one at 40/46): echo `context.history` in
+    docs/integration-guide.md:4     compliance battery (`h3-test`, **46 tests across 6 categories**). Every command
+    docs/integration-guide.md:344   **The battery is 46 tests across 6 categories** (health/process/decisions/
+    docs/integration-guide.md:361   streaming flag) → `TOTAL 40/46 FAILED`, exit `1`; the same command against a
+    scripts/serve_echo.py:4          ``h3-test --endpoint <url>``, 46 tests across 6 categories, exit 0 =
+    scripts/serve_echo.py:5          compliant). This runner serves the canonical 46/46 template
+
+Detection command (run from the sdk-python checkout; returns 8 hits today, must
+return 0 after the fix):
+
+    grep -n "46" README.md CONTRIBUTING.md docs/integration-guide.md scripts/serve_echo.py \
+      | grep -E "46 tests|40/46|46/46"
+
+Internal contradiction in the same repo: README.md:205 "(**48/48**)" and
+README.md:198 "46 tests across 6 categories"; CONTRIBUTING.md:140 says
+"well below 48/48" and then "one at 40/46" in the same sentence;
+docs/integration-guide.md:361 presents `TOTAL 40/46 FAILED` as a measured
+example, and its denominator can no longer be produced by the shipped battery.
+
+Prior art (why this recurs): H3-GAP-087 (complete 2026-09-18, P2) swept five
+sibling repos when the battery was 46 and added scripts/check-test-count.sh to
+the SHIM only — "the guard was NOT propagated". SDKTS-QA-H3-SDK-TYPESCRIPT-
+FOREMAN-2 records the same class recurring in sdk-typescript. sdk-python was
+fixed by hand (dc632b8) and drifted again in the refs that sweep missed.
+
+Not filed as a sibling of any OPEN row: no open h3-board row mentions 40/46 or
+sdk-python's battery count (grep '40/46' over tasks.jsonl = 0 hits; H3-GAP-087
+and SDKTS-QA-...-2 are both complete).

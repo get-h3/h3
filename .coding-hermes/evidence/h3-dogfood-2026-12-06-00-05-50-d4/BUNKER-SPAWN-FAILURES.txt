@@ -1,0 +1,49 @@
+h3 dogfood tick 2026-12-06-00-05-50 delivery 4 — ephemeral bunker leg: spawn impossible
+Captured 2026-12-06 ~02:00-02:10Z (21:40-21:50 local)
+
+Host census (bunker CLI is the source of truth, per bunker-qa.sh:1005):
+
+  bunker status --server bunker-las-03  -> ONLINE, bunkerd 0.2.1, uptime 24d5h,
+                                           Agents 1/8, CPU 65.8%
+  bunker status --server bunker-las-02  -> ONLINE, bunkerd 0.1.4, uptime 24d6h,
+                                           Agents 2/8
+  bunker status --server bunker-las-04  -> OFFLINE: dial tcp 100.95.199.98:10001 i/o timeout
+  bunker status --server bunker-las-01  -> OFFLINE: dial tcp 100.78.165.52:19090 i/o timeout
+
+Spawn attempts (5 total, 2 live hosts, both bunkerd versions):
+
+ 1) bunker spawn h3df-1206 --ttl 1h --server bunker-las-03
+    -> bunker: spawn agent: internal: spawn h3df-1206 failed at stage slice-limits:
+       containment landing did not converge within 40 reads: containment landing:
+       memory.swap.max = "max", want "0" (bar swap)
+
+ 2) bunker spawn h3df-1206b --ttl 1h --server bunker-las-03 --cpu 2.0 --memory 4294967296
+    -> ... failed at stage slice-limits: containment landing did not converge within 40
+       reads: containment landing: memory.high = "7730937856", want 3865470480 (raw) or
+       3865468928 (page-normalized)
+
+ 3) bunker spawn h3df-1206c --ttl 45m --server bunker-las-03 --cpu 1.0 --memory 2147483648
+    -> ... did not converge within 40 reads: memory.high = "3865468928", want 1932735240
+       (raw) or 1932734464 (page-normalized)
+
+ 4) bunker spawn h3df-1206d --ttl 45m --server bunker-las-02 --cpu 2.0 --memory 4294967296
+    -> ... failed at stage slice-limits: containment landing did not converge within 5
+       reads: memory.high = "7730937856", want 3865470480 (raw) or 3865468928 (page-normalized)
+
+ 5) (the first attempt, before --server was supplied, refused locally:)
+    "bunker: no target bound: pass --server/--agent or set BUNKER_SESSION_TARGET"
+    -> a CLI UX note only; mutating commands deliberately refuse the shared default.
+
+Server metrics at the time (bunker-las-03): CPU 91.30%, memory 4.6/31.1 GB used,
+disk 136.7/220.6 GB, one running agent 8dc63ce5 (8.0 GB), 9 docker containers.
+The containment landing writes cgroup memory.high / memory.swap.max and the
+daemon's readback never matches the target, so the agent is destroyed before
+hand-off -> NO ephemeral host exists to install h3 on.
+
+bunker-qa.sh would fail identically today: it spawns through the same call
+(`bunker spawn --server "$SERVER" --ttl "$TTL" $slice_args`, bunker-qa.sh:827)
+with an optional BUNKER_QA_CPU/MEM slice.
+
+Consequence for this tick: the fresh-HOST install claim is UNVERIFIED. The
+documented fresh-USER install was executed for real on this host instead — see
+INSTALL-LEG-LOCAL.md (hermes-h3-shim 0.2.0 from PyPI, 48/48 PASS, exit 0).
