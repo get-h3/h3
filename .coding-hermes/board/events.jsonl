@@ -1084,3 +1084,4 @@
 {"id": 1050, "timestamp": "2026-12-06 02:41:40.729179", "event_type": "task_created", "task_id": "SDKPY-GAP-069", "actor": "foreman", "detail": "{\"id\":\"SDKPY-GAP-069\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 1051, "timestamp": "2026-12-06 02:50:49.119743", "event_type": "task_updated", "task_id": "DF-H3-061", "actor": "foreman", "detail": "{\"title\":\"[P3] ROUTE (not an h3 fix): bunker-las-02 and bunker-las-03 cannot spawn any agent — slice-limits containment landing never converges — while bunker-mvp spawns fine\"}", "tick_number": null}
 {"id": 1052, "timestamp": "2026-12-06 18:48:18.207029", "event_type": "tick", "task_id": "SDKPY-GAP-069", "actor": "foreman", "detail": null, "tick_number": 581}
+{"id": 1053, "timestamp": "2026-12-06 18:57:09.457645", "event_type": "task_completed", "task_id": "SDKPY-GAP-069", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"96c1ffd7\"}", "tick_number": null}

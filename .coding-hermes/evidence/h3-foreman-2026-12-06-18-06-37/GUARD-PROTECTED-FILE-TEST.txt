@@ -1,0 +1,11 @@
+# Live guard run at sdk-python 471c0e0 (foreman, 2026-12-06) — mode-0 detection: AGENTS.md protected-file NOTE
+# pytest arm test_guard_reports_the_protected_agents_file skips BY DESIGN when its narrow battery-1 regex misses; the guard-level NOTE below is the authoritative detection.
+
+check-test-count: suite agrees (234 tests via pytest --collect-only)
+check-test-count: battery agrees with the shim (48 tests)
+check-test-count: NOTE — AGENTS.md (protected, not swept) still
+                  quotes a retired count: 92:- To score 46/46 on the battery: echo `context.history` in every Decision
+                  pending an approved H3-GAP-086 channel edit
+check-test-count: no stale count literals in current-state surfaces
+check-test-count: PASS — canonical battery=48, suite=234; current-state prose agrees
+RC=0

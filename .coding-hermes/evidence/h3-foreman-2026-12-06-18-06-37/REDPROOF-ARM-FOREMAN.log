@@ -1,0 +1,12 @@
+check-test-count: suite agrees (234 tests via pytest --collect-only)
+check-test-count: NOTE — no shim canonical count at /home/kara/.hermes/cache/scratch/h3-foreman-2026-12-06-18-06-37/redproof/../shim/scripts/test-count.txt;
+                  battery parity skipped (local canonical battery=48).
+check-test-count: NOTE — AGENTS.md (protected, not swept) still
+                  quotes a retired count: 92:- To score 46/46 on the battery: echo `context.history` in every Decision
+                  pending an approved H3-GAP-086 channel edit
+README.md:198:[get-h3/shim](https://github.com/get-h3/shim) — 46 tests across 6 categories).
+FAIL: 1 stale count literal(s) above.
+      The battery ships 48 tests and this suite ships 234.
+      Fix: replace each hit with the current number, state the count
+      count-agnostically, or — for genuinely era-correct narration —
+      mark the line with the inline marker count-ok-historical.
