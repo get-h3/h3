@@ -1,0 +1,94 @@
+DOC-48 evidence transcript — document the ch:trace marker convention in docs/traceability-doctrine.md
+Tick: h3-foreman-2026-12-06-20-17-53 (serial docs worker dispatch)
+Date: 2026-12-06  Workdir: /home/kara/get-h3/h3  Branch: main
+Scope: docs/traceability-doctrine.md (modified) + this transcript (new). No board,
+.gitreins, or Makefile files touched. Note: .gitreins/tasks.yaml was already modified
+in the worktree before this dispatch began (pre-existing, foreign) — untouched, not
+committed by this change.
+
+=== premise, measured BEFORE the edit ===
+$ grep -ci 'marker' docs/traceability-doctrine.md
+0
+$ grep -c 'row=' docs/traceability-doctrine.md
+0
+$ grep -c 'witness' docs/traceability-doctrine.md
+0
+
+=== the marker checker: count before and after ===
+Provenance: the DOC-48 board row's audit transcript
+(.coding-hermes/evidence/h3-ops-2026-12-02-22-04-20/docs-audit-transcript-delivery2.txt,
+"marker-integrity checker over the repo" section) names the checker:
+$ python3 trace_marker_check.py .        # resolved on this host to:
+$ python3 /home/kara/.hermes/scripts/trace_marker_check.py /home/kara/get-h3/h3
+It validates every ch:trace marker carried on .coding-hermes/board/tasks.jsonl
+(R1 row mandatory; R2 evidence= resolves to a repo-relative artifact or is
+none:/scheme:; R5 verdict= bound to a hex commit= or both none:). It scans
+BOARD ROWS ONLY — a sample marker line quoted in a doc cannot add a violation,
+so this docs-only edit must leave the count at 32.
+
+BEFORE (pre-edit): TRACE-MARKER VIOLATIONS in . (32)
+Full output (checker prints the first 20 of 32):
+  - R2 evidence path does not resolve | NEVER-DONE:2 | /tmp/h3-tick-847-event.json
+  - R2 evidence path does not resolve | RELEASE-H3-007:613 | make
+  - R2 evidence path does not resolve | README-1:614 | venv
+  - R2 evidence path does not resolve | README-2:615 | git
+  - R2 evidence path does not resolve | README-3:616 | git
+  - R2 evidence path does not resolve | REVIEW-H3-001:623 | /tmp/h3-review-verify-roundtrip-worktree.log
+  - R2 evidence path does not resolve | DF-H3-41:626 | /tmp/h3-df41-verify-clean.log
+  - R2 evidence path does not resolve | DF-H3-46:635 | /tmp/dfh346_neg.log
+  - R2 evidence path does not resolve | DF-H3-46:635 | .gitreins/verdicts
+  - R2 evidence path does not resolve | H3-PM-021:641 | /tmp/h3-tick-pm021-verify.log
+  - R2 evidence path does not resolve | H3-PM-020:642 | /tmp/tasks-snap-pm670.jsonl
+  - R2 evidence path does not resolve | H3-PM-022:646 | /tmp/h3-pm-20261006-0537-make-verify.log
+  - R2 evidence path does not resolve | H3-PM-022:646 | /tmp/verify-tick527.log
+  - R2 evidence path does not resolve | QA-H3-26:648 | /tmp/qa-h3-26-20261029.jsonl
+  - R2 evidence path does not resolve | BATTERY-DRIFT-001:650 | /tmp/deftree.json
+  - R2 evidence path does not resolve | BATTERY-DRIFT-001:650 | .coding-hermes/board/events.jsonl:evt-tick534-battery-drift
+  - R2 evidence path does not resolve | DOC-6:655 | /tmp/h3-docs-pypi-20261011.log
+  - R2 evidence path does not resolve | DOC-7:656 | /tmp/h3-docs-make-verify.log
+  - R5 verdict unbound (no commit=) | DOC-12:667 | verdict=gitreins-tier2-async
+  - R2 evidence path does not resolve | DOC-14:669 | /tmp/h3-docs-audit-2026-10-19.log
+
+AFTER (post-edit): TRACE-MARKER VIOLATIONS in . (32)
+Count unchanged: 32 -> 32. This edit repaired no pre-existing violation and added
+no new one (the sample line lives in the doc, which the checker does not scan;
+all 32 violations above are pre-existing board-row residue owned by their rows).
+
+=== acceptance arms, measured AFTER the edit ===
+$ grep -ci 'marker' docs/traceability-doctrine.md
+7
+$ grep -c 'row=' docs/traceability-doctrine.md
+3
+$ grep -c 'witness' docs/traceability-doctrine.md
+5
+(arms required >= 3 / >= 1 / >= 1)
+
+=== real-footer citation arm ===
+$ git log -1 --format=%B 4bafee1 | grep -c 'row=DOC-46'
+1
+The DOC-46 marker line quoted in the new section 1.1 was spliced mechanically from
+`git log -1 --format=%B 4bafee1` by a staged script (no hand retyping), then proven
+byte-identical against the commit's own line:
+$ diff <(grep '^ch:trace row=DOC-46 ' docs/traceability-doctrine.md) /tmp/doc48-real-footer.txt
+(empty diff = byte-identical)
+
+=== regression: make verify-docs ===
+$ make verify-docs
+make verify: docs-link check
+make verify: docs-link check PASS
+
+=== control: the convention is real (marker census over commits) ===
+$ git log --format='%h' --grep='ch:trace row=' | wc -l
+85
+(77 at the 2026-12-02 audit; the section text says "85 ... when this section was
+written", re-measured live on 2026-12-06.)
+
+=== git diff --stat HEAD~1 (the close commit) ===
+Captured as a fixed point BEFORE the commit: the block below is recomputed from
+the staged tree until it stops changing, so it equals byte-for-byte what
+`git diff --stat HEAD~1` prints for this commit (same parent, same tree).
+<<<DIFFSTAT>>>
+ .../DOC-48-evidence.txt                            | 94 ++++++++++++++++++++++
+ docs/traceability-doctrine.md                      | 57 +++++++++++++
+ 2 files changed, 151 insertions(+)
+<<<END-DIFFSTAT>>>

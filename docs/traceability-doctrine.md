@@ -25,6 +25,63 @@ The board files are the canonical public record: a completed row's `commit_hash`
 names the commit it closed at, and its `task_completed` event carries the judge
 verdict for that commit.
 
+### 1.1 The ch:trace marker
+
+Added 2026-12-06 (row DOC-48). Every closed row also carries a one-line trace
+marker, `ch:trace`, that stitches the four links above into a single greppable
+line. The marker sits in the row's board record and is repeated in the footer
+of the commit that closed it, so one grep resolves the row's whole chain:
+
+```bash
+git log --format=%B --grep='ch:trace row=DOC-46'   # every commit naming the row
+```
+
+The convention is real, not aspirational: 85 commits in this repo carried a
+marker when this section was written. The form is one line with eleven fields
+— `row`, `spec`, `wave`, `test`, `doc`, `prompt`, `evidence`, `witness`,
+`verdict`, `commit`, `memory` — exactly as the commits carry them. Real
+footer, commit `4bafee1` (files DOC-46 and DOC-47 from the docs-audit tick):
+
+```
+ch:trace row=DOC-46 spec=CONTRIBUTING.md#what-make-verify-does-not-cover wave=none:serial-docs-audit-tick test=none:doc-audit-no-test-arm doc=CONTRIBUTING.md prompt=/home/kara/.hermes/skills/coding-hermes/coding-hermes-docs/SKILL.md evidence=.coding-hermes/evidence/h3-ops-2026-12-02-22-04-20/docs-audit-transcript.txt witness=none:static-source-vs-doc-differential-captured-in-evidence-artifact verdict=none:open-finding commit=none:open memory=/docs-audit/h3-ops-2026-12-02-22-04-20
+```
+
+Field by field (values are the real ones from that footer):
+
+| Field | Carries | In the real footer |
+|-------|---------|--------------------|
+| `row=` | board row id — the mandatory field | `DOC-46` |
+| `spec=` | the spec/section the work implements (`path#anchor`) | `CONTRIBUTING.md#what-make-verify-does-not-cover` |
+| `wave=` | dispatch-wave manifest step; serial work writes `none:<reason>` | `none:serial-docs-audit-tick` |
+| `test=` | the test or gate that proves the change; `none:<reason>` when none exists | `none:doc-audit-no-test-arm` |
+| `doc=` | the document the change landed in | `CONTRIBUTING.md` |
+| `prompt=` | the brief or skill that produced the work (may be host-local) | the docs-audit skill path |
+| `evidence=` | an artifact the author produced — a repo-relative path that must resolve in any clone | `.coding-hermes/evidence/h3-ops-2026-12-02-22-04-20/docs-audit-transcript.txt` |
+| `witness=` | an out-of-band reading of the world (live endpoint, tag at origin); without one, `witness=none:<reason>` | `none:static-source-vs-doc-differential-captured-in-evidence-artifact` |
+| `verdict=` | the judge verdict id, or `none:<reason>` while open | `none:open-finding` |
+| `commit=` | the commit sha the verdict is bound to; `none:open` while unmerged | `none:open` |
+| `memory=` | fleet memory key recording the run; `none:<reason>` when none was written | `/docs-audit/h3-ops-2026-12-02-22-04-20` |
+
+Three rules of the contract:
+
+1. **`evidence=` is an artifact, not a reference.** It is a repo-relative path
+   to a file the author produced, one that resolves in any clone — the
+   `4bafee1` footer's evidence transcript ships in this repo, so the link is
+   checkable. It never names another row, verdict or marker: nothing closes by
+   reference. No artifact produced? Write `evidence=none:<reason>`.
+2. **Silence is not acceptable.** Every field is present in every marker; an
+   inapplicable field says `none` explicitly instead of being dropped or left
+   empty. A claim with no witness writes `witness=none:no-artifact-produced`
+   (or a more specific `witness=none:<reason>`).
+3. **One marker per closed row, repeated in the commit footer**, so a single
+   grep — over `git log --format=%B` or over `.coding-hermes/board/` — finds
+   the row, its commits and its verdict together.
+
+A claimed verdict must stay bound: `verdict=<id>` pairs with `commit=<sha>`
+for a commit reachable from the published tip. While a finding is open, the
+honest shape is exactly the footer quoted above — `verdict=none:open-finding`
+with `commit=none:open` — rather than a verdict citing nothing.
+
 ## 2. The chain, step by step
 
 ### 2.1 Row → commit
