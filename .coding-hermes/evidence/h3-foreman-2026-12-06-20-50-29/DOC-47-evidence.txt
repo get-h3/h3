@@ -42,5 +42,22 @@ NOT proven by this artifact
   - Nothing else in the release-sweep recipe (steps 1-4 annotations are dated field-report text
     and were deliberately left untouched per the row's scope limit).
 
-Post-amend addendum
-  final sha after footer amend: (filled by foreman below)
+Post-close addendum (foreman, tick h3-foreman-2026-12-06-20-50-29)
+  final sha after footer amend: be4eecfbe99194c57ba5439dfef825154bd5822f
+  (the product commit above was amended ONLY for the ch:trace footer + this
+  evidence artifact; the SKILL.md hunk is byte-identical between b241a08 and
+  be4eecf. The b241a08/be4eecf skew is disclosed here and in the board row.)
+  Judge runs: .gitreins/history/2026-12-06/1a54a2de/verdict.json
+    (task_id DOC-47, passed=true, pass_class=judged, commit be4eecf — the
+    row's binding evidence run; sha256 8714e2348dd3ad9479844e7d48dffa117ffcf
+    efaebea241fadcda6c295a29f9... full: 8714e2348dd3ad9479844e7d48dffa117ffc
+    fef8aebea241fadcda6c295a29f9)
+  Task-complete run: .gitreins/history/2026-12-06/8314bbc1/verdict.json
+    (printed verdict id daa7bff8; passed=true, pass_class=degraded — empty
+    second-pass reviewer, disclosed per house law; same graded commit be4eecf)
+  CI: no run exists for be4eecf (path-filtered: pages.yml excludes skills/**
+    by documented design since 2026-09-18; roundtrip.yml needs integration/**);
+    last main run 47699545072 @ 8e64229 = SUCCESS.
+  DuckBrain: /tick/583 record written at close-out (key chain 418..582 was
+    VERIFIED pre-tick; this tick's event id 1061 advances ticks_total to 583).
+

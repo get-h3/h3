@@ -1091,3 +1091,5 @@
 {"id": 1057, "timestamp": "2026-12-06 20:11:10.678854", "event_type": "task_created", "task_id": "INT-CI-41", "actor": "foreman", "detail": "{\"id\":\"INT-CI-41\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 1058, "timestamp": "2026-12-06 20:13:26.838267", "event_type": "task_completed", "task_id": "INT-CI-41", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"9d206fee\"}", "tick_number": null}
 {"id": 1059, "timestamp": "2026-12-06 20:34:54.780187", "event_type": "task_completed", "task_id": "DOC-48", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"3a31df4f\"}", "tick_number": null}
+{"id": 1060, "timestamp": "2026-12-06 21:02:27.930654", "event_type": "task_completed", "task_id": "DOC-47", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"1a54a2de\"}", "tick_number": null}
+{"id": 1061, "timestamp": "2026-12-06 21:06:34.414092", "event_type": "tick", "task_id": "DOC-47", "actor": "foreman", "detail": null, "tick_number": 583}
