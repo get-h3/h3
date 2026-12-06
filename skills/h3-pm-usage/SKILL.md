@@ -115,8 +115,8 @@ PY
    "SELECT workdir FROM projects WHERE name='<target>'"` — the retired
    `pm-standin-tick.sh` did exactly this and hard-filtered rows to the target.
 2. **`superseded_by` must point at the CANONICAL row, never at the row itself.**
-   Four rows on this board say `superseded_by == id` (self-reference), which
-   leaves the reader unable to tell which row won. When marking a duplicate,
+   A row whose `superseded_by` equals its own id (self-reference) leaves the
+   reader unable to tell which row won. When marking a duplicate,
    name the surviving id.
 3. **A duplicate row is not a fixed id.** Rows marked `status='duplicate'` keep
    the id they were filed under. If a *pending* finding shares an id with
@@ -126,9 +126,10 @@ PY
    already complete when this skill was written. Read board status before
    treating a ledger item as due, and never report the raw open count as
    outstanding work.
-5. **Quote counts with a timestamp.** Closure notes age: `H3-PM-003` says "six
-   of 188 rows carry `commit_repo`", the live count is 7. Say "at commit X" or
-   let the verifier recompute.
+5. **Quote counts with a timestamp.** Closure notes age: a count written in a
+   closure note like `H3-PM-003`'s `commit_repo` tally is stale the moment the
+   board moves, and re-reading it as the live number misinforms. Say "at
+   commit X" or let the verifier recompute.
 6. **Don't expect `/pm/h3/last-run` in DuckBrain.** That key shape belongs to
    the retired dagger executor. The skill-driven cycle logs to namespace
    `coding-hermes` as `/stand-in/<date>/h3` and `/stand-in/<date>/cycle`.
