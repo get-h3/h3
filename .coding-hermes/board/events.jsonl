@@ -1090,3 +1090,4 @@
 {"id": 1056, "timestamp": "2026-12-06 20:04:09.829946", "event_type": "task_completed", "task_id": "DOC-30-R2-R2", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"292c79d3\"}", "tick_number": null}
 {"id": 1057, "timestamp": "2026-12-06 20:11:10.678854", "event_type": "task_created", "task_id": "INT-CI-41", "actor": "foreman", "detail": "{\"id\":\"INT-CI-41\",\"status\":\"pending\"}", "tick_number": null}
 {"id": 1058, "timestamp": "2026-12-06 20:13:26.838267", "event_type": "task_completed", "task_id": "INT-CI-41", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"9d206fee\"}", "tick_number": null}
+{"id": 1059, "timestamp": "2026-12-06 20:34:54.780187", "event_type": "task_completed", "task_id": "DOC-48", "actor": "foreman", "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"3a31df4f\"}", "tick_number": null}

@@ -1192,3 +1192,29 @@ tasks:
   status: complete
   created_at: '2026-12-06T20:11:02.914602+00:00'
   completed_at: '2026-12-06T20:13:31.647810+00:00'
+- id: DOC-48
+  title: Traceability doctrine must document the ch:trace marker convention
+  criteria:
+  - 'PROOF: grep -ci ''marker'' docs/traceability-doctrine.md prints 3 or more. FAILIF:
+    grep -ci ''marker'' docs/traceability-doctrine.md prints a number below 3.'
+  - 'PROOF: grep -c ''row='' docs/traceability-doctrine.md prints 1 or more. FAILIF:
+    grep -c ''row='' docs/traceability-doctrine.md prints 0.'
+  - 'PROOF: grep -c ''witness'' docs/traceability-doctrine.md prints 1 or more. FAILIF:
+    grep -c ''witness'' docs/traceability-doctrine.md prints 0.'
+  - 'PROOF: docs/traceability-doctrine.md cites commit 4bafee1 as the real footer
+    example and git log -1 --format=%B 4bafee1 contains row=DOC-46. FAILIF: docs/traceability-doctrine.md
+    contains no marker field documentation or no witness rule.'
+  - 'PROOF: make verify-docs exits 0 in the repo root. FAILIF: make verify-docs exits
+    non-zero.'
+  - 'PROOF: git show --stat --name-only 5236217e465487c30b21b2da8cefbab08d2d43d3 lists
+    only docs/traceability-doctrine.md and .coding-hermes/evidence/h3-foreman-2026-12-06-20-17-53/DOC-48-evidence.txt
+    as changed paths. FAILIF: that command lists any changed path besides docs/traceability-doctrine.md
+    and .coding-hermes/evidence/h3-foreman-2026-12-06-20-17-53/DOC-48-evidence.txt.'
+  - 'PROOF: the field names documented in docs/traceability-doctrine.md section 1.1
+    exactly equal the field names on the ch:trace footer line of commit 5236217e465487c30b21b2da8cefbab08d2d43d3,
+    extracted from git show -s --format=%B 5236217e465487c30b21b2da8cefbab08d2d43d3
+    with a field-name pattern. FAILIF: a field name present on that ch:trace footer
+    line is missing from docs/traceability-doctrine.md''s documented field list.'
+  status: complete
+  created_at: '2026-12-06T20:21:41.102979+00:00'
+  completed_at: '2026-12-06T20:43:48.921532+00:00'
