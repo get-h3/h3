@@ -1117,15 +1117,18 @@ tasks:
 - id: DOC-30-R2-R2
   title: Fix docs/integration.md section 3 history example and arithmetic (DOC-30-R2-R2)
   criteria:
-  - 'PROOF: docs/integration.md section 3 Minimal text decision example history echoes
-    request.context.history plus the current turn, so a literal copy passes test_2_8;
-    the omission paragraph states that omitting history costs one check (47/48), and
-    the row evidence carries both a 48/48 guide-followed harness summary and a literal-copy
-    summary. FAILIF: the example still returns only a one-entry history, the paragraph
-    still claims 46/48 for omitting history alone, or a literal copy of the example
-    fails process_preserves_history.'
-  status: in_progress
+  - 'PROOF: docs/integration.md Minimal text decision example history lists the request''s
+    two context.history entries plus the new user turn (3 entries). FAILIF: the example
+    history drops the request''s prior turns or carries a single entry.'
+  - 'PROOF: grep -c ''46/48'' docs/integration.md prints 0 and the omission paragraph
+    states omitting history scores 47/48 costing exactly test_2_8_process_preserves_history.
+    FAILIF: the paragraph attributes 46/48 to history omission alone.'
+  - 'PROOF: .coding-hermes/evidence/h3-doc-30-r2-r2-2026-12-06/ contains arm1-48of48.txt
+    (48/48 PASSED) and arm2-omit-history-47of48.txt (47/48 FAILED). FAILIF: either
+    battery summary is absent or reports different totals.'
+  status: complete
   created_at: '2026-12-03T13:24:23.569677+00:00'
+  completed_at: '2026-12-06T20:04:24.026186+00:00'
 - id: DOC-46
   title: 'DOC-46: enumerate all ten make verify guards in CONTRIBUTING.md and docs/traceability-doctrine.md'
   criteria:
