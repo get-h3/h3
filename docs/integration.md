@@ -108,7 +108,9 @@ Minimal text decision:
 {
   "decision": "text",
   "decision_id": "194854c3-ac0d-4f67-96a9-9a0a1c359597",
-  "history": [{"role": "user", "content": "Deploy the auth endpoint to staging"}],
+  "history": [{"role": "user", "content": "..."},
+              {"role": "assistant", "content": "..."},
+              {"role": "user", "content": "Deploy the auth endpoint to staging"}],
   "text": {"content": "Found the issue in auth.go:142 — missing JWT expiry check.", "finished": false}
 }
 ```
@@ -119,7 +121,8 @@ shorter list. An **absent** `history` reads as `[]` and fails the battery's
 `test_2_8_process_preserves_history` check — `history` is optional in the JSON
 Schema but required in practice (§5.1). Provenance is on the decision, not on the
 request: a harness that omits `history` here passes a hand-rolled curl test and
-still scores 46/48.
+still scores 47/48 (the omission costs exactly the one
+`test_2_8_process_preserves_history` check).
 
 ## 4. Step 3 — wire the session loop
 

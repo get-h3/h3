@@ -1,0 +1,15 @@
+Target health: version=1.0.0 uptime_seconds=5 active_sessions=97
+
+H3 Compliance Test Battery v0.2.0
+Target: http://127.0.0.1:9322
+Transport: REST
+
+  Health & Protocol                   7/7  ✅ PASSED
+  Process Basic Flows                 7/8  ❌ FAILED
+  Decision Types                      6/6  ✅ PASSED
+  Result Handling                     7/7  ✅ PASSED
+  Error & Edge Cases                  15/15  ✅ PASSED
+  Stress & Performance                5/5  ✅ PASSED
+  TOTAL                               47/48  FAILED
+  Duration                            0.29s
+  Latency p50/p95                     1.15ms / 40.83ms
