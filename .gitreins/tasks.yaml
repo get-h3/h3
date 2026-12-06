@@ -1114,3 +1114,33 @@ tasks:
   status: complete
   created_at: '2026-11-30T17:49:58.747688+00:00'
   completed_at: '2026-11-30T19:19:31.793058+00:00'
+- id: DOC-30-R2-R2
+  title: Fix docs/integration.md section 3 history example and arithmetic (DOC-30-R2-R2)
+  criteria:
+  - 'PROOF: docs/integration.md section 3 Minimal text decision example history echoes
+    request.context.history plus the current turn, so a literal copy passes test_2_8;
+    the omission paragraph states that omitting history costs one check (47/48), and
+    the row evidence carries both a 48/48 guide-followed harness summary and a literal-copy
+    summary. FAILIF: the example still returns only a one-entry history, the paragraph
+    still claims 46/48 for omitting history alone, or a literal copy of the example
+    fails process_preserves_history.'
+  status: in_progress
+  created_at: '2026-12-03T13:24:23.569677+00:00'
+- id: DOC-46
+  title: 'DOC-46: enumerate all ten make verify guards in CONTRIBUTING.md and docs/traceability-doctrine.md'
+  criteria:
+  - 'PROOF: CONTRIBUTING.md at HEAD enumerates all ten make-verify guard target names
+    -- verify-docs, verify-specs, verify-count, verify-tags, verify-json-fences, verify-qa-target,
+    verify-tick-chain, verify-board-header, verify-commit-msg, verify-verdict-census
+    -- and names make board-close as the board-header remedy; docs/traceability-doctrine.md
+    names all ten guards on the composite make verify line while retaining the json
+    fences concept; cd /home/kara/get-h3/h3 && make verify-docs exits 0 and grep -c
+    board-header CONTRIBUTING.md prints at least 1. FAILIF: Any of the ten guard names
+    is absent from CONTRIBUTING.md, make board-close is not named, docs/traceability-doctrine.md
+    retains a guard enumeration missing any of verify-qa-target, verify-tick-chain,
+    verify-board-header, verify-commit-msg or verify-verdict-census, make verify-docs
+    exits nonzero, or a file outside CONTRIBUTING.md and docs/traceability-doctrine.md
+    changed.'
+  status: complete
+  created_at: '2026-12-03T13:28:57.013745+00:00'
+  completed_at: '2026-12-03T13:44:11.741086+00:00'
