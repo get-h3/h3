@@ -385,7 +385,7 @@ gh run list --repo get-h3/h3 --limit 5   # newest run is on 76abd74, not HEAD
 #   and asserts PER-JOB and PER-STEP success — run-level success hides steps)
 
 # 5. freshness census
-curl -s https://pypi.org/pypi/hermes-h3-shim/json   # still 0.1.0 while umbrella is v0.2.0
+curl -s https://pypi.org/pypi/hermes-h3-shim/json   # compare served version with docs/releases.md and the newest umbrella tag; this recipe's original run saw 0.1.0
 ```
 
 **Findings at HEAD 3864dbb (rows DF-H3-41..43 + cross-evidence on

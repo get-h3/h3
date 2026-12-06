@@ -1,0 +1,46 @@
+DOC-47 acceptance evidence — tick h3-foreman-2026-12-06-20-50-29
+=================================================================
+Repo: /home/kara/get-h3/h3, branch main
+Board row: DOC-47 (P5, docs rot: skills/h3-usage/SKILL.md:388 frozen PyPI version comment)
+Product commit: b241a08047b8b8851540e13e9c8e4a8f1047367d (worker b241a08, amended this tick
+for the ch:trace footer only — final sha recorded at the bottom of this file after amend)
+
+Worker dispatch
+  command: hermes chat -q "$(cat /tmp/h3-foreman-2026-12-06-20-50-29-DOC-47-brief.txt)" -m glm-5.3-flash --provider zai-glm -s coding-hermes-worker --ignore-rules -Q
+  session: local-691f01bdf742bf1494c9377d40b523bc2909b42fa67297280801520fca0ebfc5
+  seat proof (state.db session_model_usage, queried this tick):
+    model=glm-5.3-flash billing_provider=custom billing_base_url=https://api.z.ai/api/coding/paas/v4
+    api_call_count=8 input_tokens=89251 output_tokens=2524
+    -> authorized seat served, no silent fallback
+
+Live registry probe (re-run at verification time)
+  $ curl -s https://pypi.org/pypi/hermes-h3-shim/json | jq -r .info.version
+  0.2.0
+
+Acceptance arms (run at HEAD b241a08, this tick)
+  $ grep -c 'still 0.1.0' skills/h3-usage/SKILL.md   -> 0 matches (grep exit 1)   [AC falsifiable arm: PASS, was 1]
+  $ grep -c 'IS on PyPI' skills/h3-usage/SKILL.md    -> 2                          [AC non-regression arm: PASS]
+  $ git diff --stat HEAD~1 HEAD                      -> .coding-hermes/board/board.jsonl | 2 +- ; skills/h3-usage/SKILL.md | 2 +- ; 2 files changed, 2 insertions(+), 2 deletions(-)
+  sed -n '386,390p' block: curl command byte-identical; new comment
+    "# compare served version with docs/releases.md and the newest umbrella tag; this recipe's original run saw 0.1.0"
+    — historical framing only, no current-version assertion; dated annotations
+    at lines 368-385 and the Findings at HEAD 3864dbb paragraph byte-unchanged
+    (verified in the commit diff hunk).
+
+Change shape (commit diff, exact)
+  -curl -s https://pypi.org/pypi/hermes-h3-shim/json   # still 0.1.0 while umbrella is v0.2.0
+  +curl -s https://pypi.org/pypi/hermes-h3-shim/json   # compare served version with docs/releases.md and the newest umbrella tag; this recipe's original run saw 0.1.0
+
+Guard result
+  Commit-time gitreins Tier 1: DEGRADED PASS (lint/test lanes vacuous — diff is .md/.jsonl only;
+  secrets scan clean). Expected per house rule; make verify is the real gate for a docs change.
+  Guard log: .gitreins/logs/guard-20261206T205444.089653Z.log
+  board.jsonl in the same commit carries the make board-close header re-pin (last_commit -> 8e64229,
+  this commit's parent) per the DF-H3-24 invariant.
+
+NOT proven by this artifact
+  - Nothing else in the release-sweep recipe (steps 1-4 annotations are dated field-report text
+    and were deliberately left untouched per the row's scope limit).
+
+Post-amend addendum
+  final sha after footer amend: (filled by foreman below)
