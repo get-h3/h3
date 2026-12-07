@@ -1,0 +1,22 @@
+PASS A.process.s1.200 status=200
+PASS A.process.s1.text {"decision": "text", "decision_id": "echo-001", "history": [{"role": "user", "content": "earlier turn one"}, {"role": "assistant", "content": "earlier reply one"}], "text": {"content": "Echo: hello fr
+PASS A.process.s1.finished_true 
+PASS A.process.s1.history_echo history_len=2
+PASS A.process.s2.200 status=200
+PASS A.result1.s1.text_not_end {"decision": "text", "decision_id": "echo-002", "text": {"content": "Result received: echo-001", "finished": true}}
+PASS A.result1.s2.text_not_end DECISION=text full={"decision": "text", "decision_id": "echo-002", "text": {"content": "Result received: echo-001", "finished": true}}
+PASS A.result2.s1.end_task_complete {"decision": "end", "decision_id": "echo-end", "end": {"reason": "task_complete", "summary": "Echo conversation complete"}}
+PASS A.result2.s2.end_task_complete {"decision": "end", "decision_id": "echo-end", "end": {"reason": "task_complete", "summary": "Echo conversation complete"}}
+PASS B.no_errors 
+PASS B.all_six_ended_once ends=['probe-B-s1-a265cab7', 'probe-B-s2-a265cab7', 'probe-B-s3-a265cab7', 'probe-B-s4-a265cab7', 'probe-B-s5-a265cab7', 'probe-B-s6-a265cab7']
+PASS B.end_on_every_session ends=['probe-B-s1-a265cab7', 'probe-B-s2-a265cab7', 'probe-B-s3-a265cab7', 'probe-B-s4-a265cab7', 'probe-B-s5-a265cab7', 'probe-B-s6-a265cab7']
+PASS B.probe-B-s1-a265cab7.end_task_complete {"decision": "end", "decision_id": "echo-end", "end": {"reason": "task_complete", "summary": "Echo conversation complete"}}
+PASS B.probe-B-s2-a265cab7.end_task_complete {"decision": "end", "decision_id": "echo-end", "end": {"reason": "task_complete", "summary": "Echo conversation complete"}}
+PASS B.probe-B-s3-a265cab7.end_task_complete {"decision": "end", "decision_id": "echo-end", "end": {"reason": "task_complete", "summary": "Echo conversation complete"}}
+PASS B.probe-B-s4-a265cab7.end_task_complete {"decision": "end", "decision_id": "echo-end", "end": {"reason": "task_complete", "summary": "Echo conversation complete"}}
+PASS B.probe-B-s5-a265cab7.end_task_complete {"decision": "end", "decision_id": "echo-end", "end": {"reason": "task_complete", "summary": "Echo conversation complete"}}
+PASS B.probe-B-s6-a265cab7.end_task_complete {"decision": "end", "decision_id": "echo-end", "end": {"reason": "task_complete", "summary": "Echo conversation complete"}}
+PASS B.wall_under_10s wall=0.25s
+PASS B.get.probe-B-s1-a265cab7.200 status=200 body={"session_id": "probe-B-s1-a265cab7", "started_at": "2026-12-07T10:54:00-05:00", "last_active": "2026-12-07T10:54:00-05:00", "turn_count": 3, "status": "complet
+PASS B.get.probe-B-s4-a265cab7.200 status=200 body={"session_id": "probe-B-s4-a265cab7", "started_at": "2026-12-07T10:54:00-05:00", "last_active": "2026-12-07T10:54:00-05:00", "turn_count": 3, "status": "complet
+--- summary: fails=0 ---

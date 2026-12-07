@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Interleaved multi-session concurrency probe against the sdk-go echo reference
+harness (docs/integration.md contract; DF-H3-059 regression surface).
+
+User-seat rules: stdlib http.client only; every request body exactly the
+documented schemas; every assert prints PASS/FAIL with its own detail.
+"""
+import json, sys, threading, time, urllib.request, uuid
+
+RUN = uuid.uuid4().hex[:8]
+def sid(tag):
+    return f"{tag}-{RUN}"
+
+BASE = "http://127.0.0.1:19193"
+fails = []
+def check(name, ok, detail=""):
+    print(f"{'PASS' if ok else 'FAIL'} {name} {detail}")
+    if not ok:
+        fails.append(f"{name}: {detail}")
+
+def req(method, path, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    r = urllib.request.Request(BASE + path, data=data, method=method,
+                               headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(r, timeout=10) as resp:
+            return resp.status, json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        body_txt = e.read().decode(errors="replace")[:300]
+        return e.code, {"_http_error": body_txt}
+
+# ---------- Phase A: interleaved ladder, 2 sessions, strictly alternating ----------
+HIST = [{"role": "user", "content": "earlier turn one"},
+        {"role": "assistant", "content": "earlier reply one"}]
+
+TS = "2026-12-07T05:30:00Z"
+
+def process(sid, msg):
+    return req("POST", "/v1/process", {
+        "session_id": sid,
+        "message": {"role": "user", "content": msg, "timestamp": TS},
+        "identity": {"platform": "probe", "chat_id": "walk-1",
+                     "user_name": "dogfood", "user_id": "u-1"},
+        "context": {"history": HIST}})
+
+def result(sid, did):
+    return req("POST", "/v1/result", {
+        "session_id": sid, "decision_id": did,
+        "result": {"type": "tool_result", "tool_name": "terminal",
+                   "data": {"output": "ok"}, "duration_ms": 12, "success": True}})
+
+st, d = process(sid("probe-A-s1"), "hello from session one")
+check("A.process.s1.200", st == 200, f"status={st}")
+check("A.process.s1.text", d.get("decision") == "text", json.dumps(d)[:200])
+check("A.process.s1.finished_true", (d.get("text") or {}).get("finished") is True)
+check("A.process.s1.history_echo", len(d.get("history") or []) == 2,
+      f"history_len={len(d.get('history') or [])}")
+did_a1 = d.get("decision_id")
+
+st, d = process(sid("probe-A-s2"), "hello from session two")
+check("A.process.s2.200", st == 200, f"status={st}")
+did_b1 = d.get("decision_id")
+
+# THE DF-H3-059 regression surface: s2's FIRST result must NOT end the session
+# merely because s1 also served a result (process-wide counter bug).
+st, d = result(sid("probe-A-s1"), did_a1)
+check("A.result1.s1.text_not_end", d.get("decision") == "text", json.dumps(d)[:200])
+did_a2 = d.get("decision_id")
+st, d = result(sid("probe-A-s2"), did_b1)
+check("A.result1.s2.text_not_end", d.get("decision") == "text",
+      f"DECISION={d.get('decision')} full={json.dumps(d)[:200]}")
+did_b2 = d.get("decision_id")
+
+st, d = result(sid("probe-A-s1"), did_a2)
+check("A.result2.s1.end_task_complete",
+      d.get("decision") == "end" and (d.get("end") or {}).get("reason") == "task_complete",
+      json.dumps(d)[:200])
+st, d = result(sid("probe-A-s2"), did_b2)
+check("A.result2.s2.end_task_complete",
+      d.get("decision") == "end" and (d.get("end") or {}).get("reason") == "task_complete",
+      json.dumps(d)[:200])
+
+# ---------- Phase B: 6 concurrent sessions, staggered interleaving ----------
+errors = []
+ends = {}          # sid -> end decision dict
+first_text = {}    # sid -> result#1 decision
+lock = threading.Lock()
+
+def chain(i):
+    s = sid(f"probe-B-s{i}")
+    try:
+        st, d = process(s, f"concurrent probe session {i}")
+        if st != 200 or d.get("decision") != "text":
+            with lock: errors.append(f"{s} process: {st} {json.dumps(d)[:120]}")
+            return
+        did = d.get("decision_id")
+        # stagger: odd sessions sleep before their first result so orders scramble
+        if i % 2 == 1:
+            time.sleep(0.15)
+        st, d = result(s, did)
+        if st != 200 or d.get("decision") != "text":
+            with lock: errors.append(f"{s} result1: {st} {json.dumps(d)[:120]}")
+            return
+        did2 = d.get("decision_id")  # result #2 keys on the decision result #1 returned
+        with lock: first_text[s] = d
+        time.sleep(0.05 * (i % 3))
+        st, d = result(s, did2)
+        if st != 200:
+            with lock: errors.append(f"{s} result2 http: {st}")
+            return
+        with lock: ends[s] = d
+    except Exception as e:
+        with lock: errors.append(f"{s} exception: {e!r}")
+
+threads = [threading.Thread(target=chain, args=(i,)) for i in range(1, 7)]
+t0 = time.time()
+for t in threads: t.start()
+for t in threads: t.join(30)
+wall = time.time() - t0
+
+check("B.no_errors", not errors, "; ".join(errors)[:400])
+check("B.all_six_ended_once", len(ends) == 6, f"ends={sorted(ends)}")
+check("B.end_on_every_session", sorted(ends) == sorted(sid(f"probe-B-s{i}") for i in range(1, 7)),
+      f"ends={sorted(ends)}")
+for s_end, d in sorted(ends.items()):
+    ok = d.get("decision") == "end" and (d.get("end") or {}).get("reason") == "task_complete"
+    check(f"B.{s_end}.end_task_complete", ok, json.dumps(d)[:160])
+check("B.wall_under_10s", wall < 10, f"wall={wall:.2f}s")
+
+# session status readback after end (documented: completed or retrievable session)
+for i in (1, 4):
+    s = sid(f"probe-B-s{i}")
+    try:
+        st, d = req("GET", f"/v1/sessions/{s}")
+        check(f"B.get.{s}.200", st == 200, f"status={st} body={json.dumps(d)[:160]}")
+    except Exception as e:
+        check(f"B.get.{s}.200", False, repr(e)[:160])
+
+# ---------- summary ----------
+print(f"--- summary: fails={len(fails)} ---")
+for f in fails:
+    print(f"FAIL_DETAIL {f}")
+sys.exit(1 if fails else 0)

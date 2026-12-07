@@ -1,0 +1,13 @@
+=== walk versions ===
+sdk-go HEAD: 04cebee docs(sdk-go): DF-H3-059 — reference harness in guide + README is per-session
+h3-test: h3-test 0.2.0 (h3_shim: /home/kara/.hermes/cache/scratch/h3-df-nudge1-c1/walk/venv/lib/python3.14/site-packages/h3_shim/__init__.py)
+python: Python 3.14.4
+go: go version go1.26.5 linux/amd64
+echo health line (at start): status=ok version=1.0.0 transport=rest protocol_version=1.0 uptime_seconds=5 active_sessions=0 capabilities=[text]
+echo endpoint: http://127.0.0.1:19193 (PORT=19193, torn down after the walk, port verified free)
+=== sha256 ===
+5df17cd1ba9aae1cad27e70ca87dec4afbfd3fbeb8369b67031be5fc9ff6e79e  probe-interleave.py.txt
+7a8d2672e2895aacddee81632c2e8106a1147d6f7f72e389f525a276cd8b2ddc  probe-final-21of21.txt
+f90160005ba0820a75751a82487d836bccc06394e0ef98ae537d0e7f3b8e5add  battery-48of48.json
+65ce828800f163f8f792bdba6e0c3da47350f210670b3e0b151168b989903805  echo-server.log
+26f04bea440e980d4f85c5a094956c199011776330fa8446505fdb0be39ca79f  off-by-one-submit-receipt.json
