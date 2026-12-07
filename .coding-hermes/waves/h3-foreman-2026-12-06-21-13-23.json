@@ -24,25 +24,31 @@
       "worktree": "/home/kara/worktrees/h3-DOC-42-R2",
       "branch": "wt/DOC-42-R2",
       "brief": "/tmp/h3-foreman-2026-12-06-21-13-23-DOC-42-R2-brief.md",
-      "lifecycle": "dispatched",
+      "lifecycle": "merged",
       "process": "proc_ef607ba82db0",
       "pid": 1717933,
       "gitreins_task": "created+started",
-      "kanban_card": "t_a3f10c42"
+      "kanban_card": "t_a3f10c42",
+      "judge": "pass (1415bae9, degraded)",
+      "merge": "merged as 18140b3 (ff)"
     },
     {
       "task_id": "DOC-49",
       "worktree": "/home/kara/worktrees/h3-DOC-49",
       "branch": "wt/DOC-49",
       "brief": "/tmp/h3-foreman-2026-12-06-21-13-23-DOC-49-brief.md",
-      "lifecycle": "dispatched",
+      "lifecycle": "merged",
       "process": "proc_69bafb873fc1",
       "pid": 1718013,
       "gitreins_task": "created+started",
-      "kanban_card": "t_a3f10c42"
+      "kanban_card": "t_a3f10c42",
+      "judge": "pass (6a6aaa1f, degraded)",
+      "merge": "merged as d025425 (cherry-pick; wt/DOC-49 reaped as patch-equivalent evidence)"
     }
   ],
   "canonical_residue_preserved": [],
   "finished_utc": "2026-12-07T04:09:52Z",
-  "recovery_note": "closed by tick h3-foreman-2026-12-07-04-03-43: DOC-42-R2 ff-merged (18140b3), DOC-49 cherry-picked (d025425), rows complete, judges 1415bae9/6a6aaa1f PASS(degraded); wt/DOC-49 branch+worktree preserved as unmerged-evidence (patch-equivalent to d025425 per git cherry). REAPED by recovery tick h3-foreman-2026-12-07-08-37-34: git cherry main wt/DOC-49 = '- 3b8470d' (patch-equivalent, content on main), origin/main..main=0, rows complete; worktree removed, branch deleted"
+  "recovery_note": "closed by tick h3-foreman-2026-12-07-04-03-43: DOC-42-R2 ff-merged (18140b3), DOC-49 cherry-picked (d025425), rows complete, judges 1415bae9/6a6aaa1f PASS(degraded); wt/DOC-49 branch+worktree preserved as unmerged-evidence (patch-equivalent to d025425 per git cherry). REAPED by recovery tick h3-foreman-2026-12-07-08-37-34: git cherry main wt/DOC-49 = '- 3b8470d' (patch-equivalent, content on main), origin/main..main=0, rows complete; worktree removed, branch deleted",
+  "finished_at": "2026-12-07T04:09:52Z",
+  "recovery_closeout": "contract closure by tick h3-foreman-2026-12-07-09-26-27: tick 2026-12-07-04-03-43 stamped lookalike finished_utc only (scanner reads finished_at) and left workers dispatched-shaped; verified 2026-12-07: 18140b3(ff DOC-42-R2) + d025425(cherry DOC-49) ancestors of origin/main rc=0, verdicts 1415bae9/6a6aaa1f passed=true graded d025425, rows complete commit_hash=d025425, worktrees h3-DOC-42-R2/h3-DOC-49 removed, branches wt/DOC-42-R2/wt/DOC-49 absent, origin/main..main=0"
 }
