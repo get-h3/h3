@@ -44,5 +44,5 @@
   ],
   "canonical_residue_preserved": [],
   "finished_utc": "2026-12-07T04:09:52Z",
-  "recovery_note": "closed by tick h3-foreman-2026-12-07-04-03-43: DOC-42-R2 ff-merged (18140b3), DOC-49 cherry-picked (d025425), rows complete, judges 1415bae9/6a6aaa1f PASS(degraded); wt/DOC-49 branch+worktree preserved as unmerged-evidence (patch-equivalent to d025425 per git cherry)"
+  "recovery_note": "closed by tick h3-foreman-2026-12-07-04-03-43: DOC-42-R2 ff-merged (18140b3), DOC-49 cherry-picked (d025425), rows complete, judges 1415bae9/6a6aaa1f PASS(degraded); wt/DOC-49 branch+worktree preserved as unmerged-evidence (patch-equivalent to d025425 per git cherry). REAPED by recovery tick h3-foreman-2026-12-07-08-37-34: git cherry main wt/DOC-49 = '- 3b8470d' (patch-equivalent, content on main), origin/main..main=0, rows complete; worktree removed, branch deleted"
 }
