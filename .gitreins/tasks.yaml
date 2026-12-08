@@ -1260,3 +1260,22 @@ tasks:
   status: complete
   created_at: '2026-12-06T21:17:31.977103+00:00'
   completed_at: '2026-12-06T21:39:52.029391+00:00'
+- id: QA-H3-29-R2
+  title: Fresh-JIT battery tests cell FAILs on uv/npm-not-found before bootstrap (re-triage
+    2026-12-08)
+  criteria:
+  - 'The committed evidence at .coding-hermes/evidence/h3-foreman-2026-12-08-00-34-06/
+    contains receipt.md (sha256 9ee83b28b106466b8bc2304afb3f6530dcefdc3dcbf0770e2f33a1a679ecca76),
+    tests-cell-row.json showing a tests cell FAIL at ts 2026-12-06T06:56:04+00:00
+    with ''uv: command not found'' at integration/roundtrip/roundtrip.sh lines 438/440
+    and ''npm: command not found'' at line 466, and battery-manifest.json with evidence_sha256
+    acd2afa86735ab9f3f9e1ca37a03de616cb21cec744d187a99bb9fff64eb9305. The board row
+    QA-H3-29-R2 in .coding-hermes/board/tasks.jsonl remains status pending, deferred
+    true, defer_review_by 2026-12-15, with owner h3-qa (shared /home/kara/.hermes/scripts/bunker-qa.sh
+    harness, outside this repo), and its foreman_note records the 2026-12-08 re-triage
+    (REPRO #6, deployed harness sha256 b77c4b7b with zero uv provisioning). The verification
+    is intentionally pending-disposition: this lifecycle grades the verification evidence
+    and the routed/pending disposition, NOT a code change in this repo. FAIL if any
+    of these committed facts is absent or contradicted by the tree.'
+  status: in_progress
+  created_at: '2026-12-08T00:45:07.955726+00:00'
