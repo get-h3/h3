@@ -1,0 +1,257 @@
+
+===== PROVENANCE =====
+$ date -u
+Wed Dec  9 10:42:27 AM UTC 2026
+[rc=0]
+$ git -C /home/kara/get-h3/h3 rev-parse HEAD
+fb239b9e148b5cf0925af0f9eaedc56f0f205be9
+[rc=0]
+$ git -C /home/kara/get-h3/h3 status --porcelain=v1 -b
+## main...origin/main
+?? .coding-hermes/evidence/h3-docs-2026-12-09-10-23-45/
+[rc=0]
+$ git -C /home/kara/get-h3/h3 ls-remote --symref origin HEAD
+ref: refs/heads/main	HEAD
+fb239b9e148b5cf0925af0f9eaedc56f0f205be9	HEAD
+[rc=0]
+
+===== P1 doctrine lines under audit (docs/traceability-doctrine.md) =====
+$ sed -n '19,22p;30,33p;76,78p;164,167p' docs/traceability-doctrine.md
+| Lifecycle + verdicts | `.coding-hermes/board/events.jsonl` — `task_created` / `task_dispatched` / `task_completed` events per row | yes (git-tracked) |
+| Commits | `git log`; worker commit subjects end `Addresses <row-id>.` | yes |
+| Judge verdict | recorded in the row's `task_completed` event (`judge_runs`, `judge`); raw run dirs under `.gitreins/history/<date>/<run-id>/` are judge-workspace-local and gitignored | verdict text yes, run dirs no |
+| CI | GitHub Actions runs on `get-h3/h3` (`Deploy to GitHub Pages`, `H3 Cross-Language Round-Trip Verification`) | yes |
+Added 2026-12-06 (row DOC-48). Every closed row also carries a one-line trace
+marker, `ch:trace`, that stitches the four links above into a single greppable
+line. The marker sits in the row's board record and is repeated in the footer
+of the commit that closed it, so one grep resolves the row's whole chain:
+3. **One marker per closed row, repeated in the commit footer**, so a single
+   grep — over `git log --format=%B` or over `.coding-hermes/board/` — finds
+   the row, its commits and its verdict together.
+- **Judge run directories** (`.gitreins/history/`) — workspace-local; the
+  verdict text is the published record.
+- **Fleet host paths, dashboards and credentials** — the board and events name
+  rows, commits, run ids and workflow names only.
+[rc=0]
+
+===== P2 adoption census: rows carrying the marker form, closed rows either surface =====
+$ python3 /home/kara/.hermes/stand-in/docs/h3/tick-20261209-marker-census.py
+rows total: 767
+closed(complete): 750
+closed WITH a ch:trace token in row: 75
+closed WITHOUT: 675
+first 5 closed without marker: ['DF-H3-24', 'QV-E2E-03', 'QV-E2E-04', 'QV-SDK-03', 'QV-SDK-04']
+last 5 closed without marker: ['DF-H3-060', 'INT-CI-40', 'DOC-30-R2-R2', 'SDKPY-GAP-069', 'INT-CI-41']
+[rc=0]
+$ python3 /home/kara/.hermes/stand-in/docs/h3/tick-20261209-marker-both.py   # row record AND/OR closing-commit footer
+closed: 750 no commit_hash: 176
+marker in row AND commit footer: 9
+marker in row only: 66
+marker in commit footer only: 7
+marker in NEITHER: 668
+sample NEITHER: ['DF-H3-24', 'QV-E2E-03', 'QV-E2E-04', 'QV-SDK-03', 'QV-SDK-04', 'INFRA-GR-03', 'INFRA-GR-06', 'INFRA-GR-07', 'PYTHON-E2E-01', 'DOGFOOD-01', 'DOGFOOD-02', 'DOGFOOD-03']
+[rc=0]
+
+===== P2b event-log adoption: distinct event_type values and closed rows with a task_completed event =====
+$ python3 /home/kara/.hermes/stand-in/docs/h3/tick-20261209-events.py
+event lines: 1100 parse_fail: 0
+distinct event_type: 35
+  audit                  359
+  task_completed         333
+  task_created           148
+  task_updated           96
+  None                   48
+  tick                   38
+  task_dispatched        14
+  tick_backfill          11
+  foreman_closeout       8
+  task_added             5
+  foreman_note           4
+  task_verified          3
+  foreman-note           3
+  work                   2
+  wave_dispatched        2
+  qa                     2
+  qa_finding             2
+  qa-recurrence          2
+  worker_merge           2
+  verify_result          2
+closed rows: 750
+closed rows with a task_completed event: 285
+closed rows WITHOUT: 465
+[rc=0]
+
+===== P2c commit-subject convention: subjects ending 'Addresses <ID>.' =====
+$ python3 /home/kara/.hermes/stand-in/docs/h3/tick-20261209-addresses.py
+total commits (subjects): 1457
+subjects containing 'Addresses': 66
+  ending 'Addresses <ID>.': 46
+  ending 'Addresses <ID>': 7
+  other placements: 13
+sample non-conforming: ['docs(pypi+wire): H3-PYPI-001 + DF-H3-27/28/29 — hub docs sync to pip-install-first reality', 'docs: reword spec badge + add implementation audit; honest SDK compliance table — 26/26 cl', 'docs: close H3-GAP-017..020 — quickstart sdk-go clone, dead h3.sh domain → GitHub Pages, C', 'docs(foreman): Tick #266 — close H3-GAP-010/011 foreman-direct (dead pip ref in workspace ', 'docs(foreman): Tick #260 — E2E-001 43/43 (Go echo :9192, :9191 sibling-held) + JSONL-NORM-']
+[rc=0]
+
+===== P3 marker resolvability on closed rows: /tmp evidence pointers and unbound commit= fields =====
+$ python3 /home/kara/.hermes/stand-in/docs/h3/tick-20261209-marker-lists.py
+### /tmp evidence pointers: 19
+  NEVER-DONE             complete  /tmp/h3-tick-847-event.json                          exists=False
+  REVIEW-H3-001          complete  /tmp/h3-review-verify-roundtrip-worktree.log         exists=False
+  DF-H3-41               complete  /tmp/h3-df41-verify-clean.log,/tmp/h3-df41-verify-negative.log,/tmp/h3-df41-verify-degrade.log exists=False
+  DF-H3-46               complete  /tmp/dfh346_neg.log                                  exists=False
+  H3-PM-021              complete  /tmp/h3-tick-pm021-verify.log                        exists=False
+  H3-PM-020              complete  /tmp/tasks-snap-pm670.jsonl                          exists=False
+  H3-PM-022              complete  /tmp/h3-pm-20261006-0537-make-verify.log             exists=False
+  H3-PM-022              complete  /tmp/verify-tick527.log                              exists=False
+  QA-H3-26               pending   /tmp/qa-h3-26-20261029.jsonl                         exists=False
+  BATTERY-DRIFT-001      complete  /tmp/deftree.json                                    exists=False
+  DOC-6                  complete  /tmp/h3-docs-pypi-20261011.log                       exists=False
+  DOC-7                  complete  /tmp/h3-docs-make-verify.log                         exists=False
+  DOC-14                 complete  /tmp/h3-docs-audit-2026-10-19.log                    exists=False
+  DOC-15                 complete  /tmp/h3-docs-audit-2026-10-19.log                    exists=False
+  DOC-16                 complete  /tmp/h3-docs-audit-2026-10-19.log                    exists=False
+  DOGFOOD-12             complete  /tmp/h3-df-230934/probes.sh                          exists=False
+  DOGFOOD-13             complete  /tmp/h3-df-230934/cfg3.yaml                          exists=False
+  DOGFOOD-14             complete  /tmp/h3-df-230934/probes.sh                          exists=False
+  DOGFOOD-15             complete  /tmp/h3-df-230934/alias                              exists=False
+
+### complete rows with commit=none:* : 51
+  NEVER-DONE             none:records-only      row.commit_hash=None
+  README-1               none                   row.commit_hash=None
+  H3-PM-022              none:pending           row.commit_hash=none:verification-only
+  H3-PM-022              none:verification-only row.commit_hash=none:verification-only
+  BATTERY-DRIFT-001      none:flag-only-umbrella row.commit_hash=None
+  DOC-6                  none:pending           row.commit_hash=462cc8f
+  DOC-7                  none:pending           row.commit_hash=c064ca4
+  DOC-14                 none:not               row.commit_hash=edb0637
+  DOC-15                 none:not               row.commit_hash=6017257
+  DOC-16                 none:not               row.commit_hash=cce21c2
+  DOGFOOD-12             none:not               row.commit_hash=d95085b
+  DOGFOOD-13             none:not               row.commit_hash=a0a24a1
+  DOGFOOD-14             none:not               row.commit_hash=0fa40ad237e14b909bb678bd89d34ddf6edd7e13
+  DOGFOOD-15             none:not               row.commit_hash=dd068e3
+  QA-H3-FOREMAN-3        none:verification-only row.commit_hash=none:verification-only
+  DOC-17                 none:open              row.commit_hash=32960d3647505f9e6de45158c9e23c86380ae9be
+  DOC-18                 none:open              row.commit_hash=73f3537e767f9410b5283d8c5eeb66f8f3ee6531
+  DOC-19                 none:open              row.commit_hash=7800db2b65506500ac37c6996e35c79869aac019
+  DOC-20                 none:open              row.commit_hash=b341b3f15c05f3fec77f0d02c055512dfba508ad
+  DOC-21                 none:open              row.commit_hash=None
+  README-4               none:worker-commit     row.commit_hash=88e189a84b865ebcdd857c8331179412a452b045
+  README-5               none:worker-commit     row.commit_hash=bbcdc29
+  H3-REVIEW-20261028-02  none:board-only-reconciliation row.commit_hash=none (verification-only board reconciliation)
+  DOC-22                 none:open              row.commit_hash=859691bdf923aa8871824978bea60c4bba9ff46d
+  DOC-23                 none:open              row.commit_hash=859691bdf923aa8871824978bea60c4bba9ff46d
+  DOC-24                 none:open              row.commit_hash=859691bdf923aa8871824978bea60c4bba9ff46d
+  DOC-25                 none:open              row.commit_hash=ac0ea27
+  DOC-26                 none:open              row.commit_hash=8a53918
+  DOC-27                 none:open              row.commit_hash=4aa0d6db61267b49c7f4b28b4a8b45a0e6bdeff7
+  DOC-28                 none:open              row.commit_hash=None
+  DOC-29                 none:open              row.commit_hash=None
+  DOC-30                 none:open              row.commit_hash=77f62697b72231589118b8e9ad4160733deecf36
+  DOC-31                 none:open              row.commit_hash=a1bcb71af39bce2421c73bba1985a2d2bbdb056e
+  DOC-25-R2              none:open              row.commit_hash=36e9c1e9816b5ebb288419752cc126d506ad0a30
+  DOC-32                 none:open              row.commit_hash=a1bcb71af39bce2421c73bba1985a2d2bbdb056e
+  DOC-33                 none:open              row.commit_hash=065199deca7c599247f137f9916f3d502bd3a142
+  DOC-34                 none:open              row.commit_hash=dec9f7544568e9c0a816d6d8b4a801567ee241a5
+  DOC-35                 none:open              row.commit_hash=a1bcb71af39bce2421c73bba1985a2d2bbdb056e
+  DOC-36                 none:open              row.commit_hash=a1bcb71af39bce2421c73bba1985a2d2bbdb056e
+  DOC-37                 none:open              row.commit_hash=e63107ac5b49cb670fef6267d6db7490ba0a226c
+  DOC-38                 none:open              row.commit_hash=e63107ac5b49cb670fef6267d6db7490ba0a226c
+  DOC-39                 none:open              row.commit_hash=e63107ac5b49cb670fef6267d6db7490ba0a226c
+  DOC-40                 none:open              row.commit_hash=065199deca7c599247f137f9916f3d502bd3a142
+  DOC-41                 none:open              row.commit_hash=e3f524ed8559c5f8d7a7edc8b40b1a4bf0baa86d
+  DOC-42                 none:open              row.commit_hash=392f748c3e93bbea01ac20856efed53138682c16
+  DOC-44                 none:open              row.commit_hash=e63107ac5b49cb670fef6267d6db7490ba0a226c
+  DOC-46                 none:open              row.commit_hash=56bdea95c613e441ccb17e0398307d2a6af00ea7
+  DOC-47                 none:open              row.commit_hash=be4eecfbe99194c57ba5439dfef825154bd5822f
+  DOC-42-R2              none:open              row.commit_hash=d02542502d0284718a5ee8808080e31eea2d7d36
+  DOC-48                 none:open              row.commit_hash=5236217e465487c30b21b2da8cefbab08d2d43d3
+  DOC-49                 none:open              row.commit_hash=d02542502d0284718a5ee8808080e31eea2d7d36
+[rc=0]
+
+===== P3b spot-check two /tmp evidence pointers named above =====
+$ ls -l /tmp/h3-docs-audit-2026-10-19.log
+ls: cannot access '/tmp/h3-docs-audit-2026-10-19.log': No such file or directory
+[rc=2]
+$ ls -l /tmp/deftree.json
+ls: cannot access '/tmp/deftree.json': No such file or directory
+[rc=2]
+
+===== P4 host-path census in the published board/events vs doctrine section 4 =====
+$ grep -c '/home/kara' .coding-hermes/board/tasks.jsonl .coding-hermes/board/events.jsonl
+.coding-hermes/board/tasks.jsonl:197
+.coding-hermes/board/events.jsonl:69
+[rc=0]
+$ grep -o '/home/kara[^" ]*' .coding-hermes/board/tasks.jsonl | sort | uniq -c | sort -rn | head -5
+     72 /home/kara/get-h3/h3
+     29 /home/kara/get-h3/shim
+     27 /home/kara/.hermes/skills/coding-hermes/coding-hermes-docs/SKILL.md
+     18 /home/kara/get-h3/AGENTS.md
+     10 /home/kara/get-h3/shim/tests/test_cli.py
+[rc=0]
+$ sed -n '46p' docs/traceability-doctrine.md | grep -o '/home/kara[^ ]*'
+/home/kara/.hermes/skills/coding-hermes/coding-hermes-docs/SKILL.md
+[rc=0]
+
+===== P5 corroborating passes (surfaces measured CLEAN this sweep) =====
+$ npm view @get-h3/h3-harness-sdk version   # README says E404 / not on npm
+npm error 404 Note that you can also install from a
+npm error 404 tarball, folder, http url, or git url.
+npm error A complete log of this run can be found in: /mnt/ssd/caches/hermes-npm/_logs/2026-12-09T10_42_30_813Z-debug-0.log
+[rc=0]
+$ jq -r .info.version pypi-sdk.json pypi-shim.json
+0.1.6
+0.2.0
+[rc=0]
+$ cat tick-20261209-gomod-list.txt | sort -V | tail -1   # sdk-go module versions
+v0.1.8
+[rc=0]
+$ cat scripts/test-count.txt ; grep -n EXPECTED_TEST_COUNT shim/src/h3_shim/test_battery.py
+48
+318:EXPECTED_TEST_COUNT = 48
+[rc=0]
+$ gh run list --commit a1bcb71af39bce2421c73bba1985a2d2bbdb056e --limit 1
+completed	failure	merge: wt/DOC-36 — DOC-36 landed via tick h3-foreman-2026-11-25-08-30…	Deploy to GitHub Pages	main	push	45581396930	24s	2026-11-25T09:32:50Z
+[rc=0]
+
+===== P6 repository verification gate scope (context: the gate is RED at the audited tip for a board-header reason, not a docs reason) =====
+$ make verify   # full log at tick make-verify.log; rc + FAIL lines below
+709:PUBLIC-HEAD-VERIFY-FAIL: board header is BEHIND the board it describes (last_commit=23e618d ticks_total=584) — a fresh public clone of this repo FAILS make verify; the board-writing tick's closeout skipped 'make board-close' (scripts/sync-board-header.sh) before the board commit. Alert recipe: see the FLEET ALERT block in the header comment of make verify's board-header guard.
+710:VERDICT: FAILED (board header and board state disagree — see the FAIL lines above)
+715:make: *** [Makefile:365: verify] Error 1
+[rc=0]
+$ grep -c 'PASS' tick make-verify.log ; grep -c 'FAIL' ...
+PASS lines: 13
+FAIL lines: 3
+
+===== P7 AUTHORITATIVE censuses shipped with rows DOC-51/52/53 (re-run these to reproduce every number a row cites) =====
+$ python3 .coding-hermes/evidence/h3-docs-2026-12-09-10-23-45/census-markers.py
+rows total: 767
+closed(complete): 750
+closed WITH a marker in the row record: 68
+closed WITH a marker in the row record OR the closing commit: 75
+closed with NEITHER surface: 675
+closed rows with a task_completed event: 285
+closed rows WITHOUT a task_completed event: 465
+distinct event_type values: 35
+  audit                359
+  task_completed       333
+  task_created         148
+  task_updated         96
+  None                 48
+  tick                 38
+[rc=0]
+$ python3 .coding-hermes/evidence/h3-docs-2026-12-09-10-23-45/census-marker-rot.py   # exits 1 while either class is non-zero
+  DOGFOOD-13             /tmp/h3-df-230934/cfg3.yaml                                exists=False
+  DOGFOOD-14             /tmp/h3-df-230934/probes.sh                                exists=False
+  DOGFOOD-15             /tmp/h3-df-230934/alias                                    exists=False
+TOTAL 70
+[rc=1]
+$ bash .coding-hermes/evidence/h3-docs-2026-12-09-10-23-45/census-host-paths.sh   # exits 1 while any count is non-zero
+tasks.jsonl lines with /home/kara: 197
+events.jsonl lines with /home/kara: 69
+doctrine line 46 (example marker) with /home/kara: 1
+TOTAL 267
+[rc=1]
+
+===== END OF TRANSCRIPT =====
+256 /home/kara/get-h3/h3/.coding-hermes/evidence/h3-docs-2026-12-09-10-23-45/probe-transcript.txt
