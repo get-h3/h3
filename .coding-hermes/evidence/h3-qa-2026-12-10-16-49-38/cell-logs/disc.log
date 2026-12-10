@@ -1,0 +1,26 @@
+NETWORK_CUT_APPLIED
+make verify-roundtrip: cross-language round-trip code suite (stages a workspace; sibling SDKs reused locally or fetched at integration/roundtrip/siblings.lock pins)
+bash integration/roundtrip/roundtrip.sh 
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  WORKSPACE: resolve sibling SDKs (self-contained run)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Declared temporary workspace: /home/bunker-2fb945cc/.bunker-qa/tmp/h3-roundtrip-siblings-ucycm9 (removed on exit)
+h3 checkout: /home/bunker-2fb945cc/qa-h3
+repo base:   https://github.com/get-h3/
+pins:        /home/bunker-2fb945cc/qa-h3/integration/roundtrip/siblings.lock
+[0;31mERROR[0m: could not fetch sdk-python at d507ecd297bd6b2d175697fe2aae2f1823a60834 from https://github.com/get-h3/sdk-python.git
+
+Required layout (the fixture programs resolve these by relative path):
+  /home/bunker-2fb945cc/h3
+  /home/bunker-2fb945cc/sdk-python
+  /home/bunker-2fb945cc/sdk-go
+  /home/bunker-2fb945cc/sdk-typescript
+
+One-command bootstrap (clone the siblings next to this repo):
+  cd "/home/bunker-2fb945cc" && for s in sdk-python sdk-go sdk-typescript; do git clone --depth 1 "https://github.com/get-h3/$s.git"; done
+
+Alternative: leave them absent and let this script fetch the pinned
+revisions (needs network + git; see integration/roundtrip/siblings.lock).
+[0;31mERROR[0m: could not obtain sibling sdk-python (pinned d507ecd297bd6b2d175697fe2aae2f1823a60834) — see above
+make: *** [Makefile:510: verify-roundtrip] Error 1

@@ -1,0 +1,55 @@
+make verify: docs-link check
+make verify: docs-link check PASS
+make verify: spec-index-vs-files check
+make verify: spec-index-vs-files check PASS
+make verify: compliance-test count guard
+check-test-count: sibling shim battery not present — parity check skipped
+check-test-count: specs/05 category list sums to 48
+check-test-count: specs/25 region list sums to 48
+check-test-count: specs/25 report summary agrees with 48
+check-test-count: specs/09 region list sums to 48
+check-test-count: PASS — canonical compliance-test count is 48; no stale count literals in current-state docs
+make verify: release tags-table guard (docs/releases.md vs git, DF-H3-44)
+check-tags-table: NOTE — git ls-remote --tags origin unusable; degrading to local tags
+check-tags-table: UNVERIFIED — origin unreachable/empty AND this copy has no local tags; docs/releases.md lists 3 tag(s) with nothing to compare against (history-less fresh copy?)
+make verify: json-fence payload guard
+check-json-fences: ALLOWED (abbreviated) specs/15-Rate-Limiting.md:603 — failing line carries a placeholder token
+                   Expecting value: line 3 column 5 (char 25)
+check-json-fences: ALLOWED (abbreviated) specs/15-Rate-Limiting.md:621 — failing line carries a placeholder token
+                   Expecting property name enclosed in double quotes: line 4 column 3 (char 44)
+check-json-fences: ALLOWED (abbreviated) specs/19-Health-Check-v2.md:214 — failing line carries a placeholder token
+                   Expecting value: line 15 column 14 (char 507)
+check-json-fences: ALLOWED (abbreviated) specs/25-Conformance-Certification.md:225 — failing line carries a placeholder token
+                   Expecting property name enclosed in double quotes: line 3 column 14 (char 32)
+check-json-fences: PASS — 71 json blocks scanned, 4 allowed (abbreviated), 0 failures
+make verify: QA target contract guard (QA-H3-1)
+check-qa-target: no origin remote (snapshot / fresh copy) — identity decided by markers
+check-qa-target: OK — /home/bunker-2fb945cc/qa-h3 is a valid QA target (git work tree, umbrella markers present)
+check-qa-target: PASS — record cells against this directory; an empty/no-cell result is UNVERIFIED, never a pass.
+make verify: DuckBrain census composition — tick-chain guard + independent walker, verdict-classified (DF-H3-46)
+check-duckbrain-tick-chain: UNVERIFIED — no readable token: no *.token file in /home/bunker-2fb945cc/.duckbrain
+VERDICT: UNVERIFIED (no readable token: no *.token file in /home/bunker-2fb945cc/.duckbrain)
+duckbrain-tree-census: UNVERIFIED — no token: env H3OPS_DUCKBRAIN_API_KEY is unset and no readable *.token file exists in /home/bunker-2fb945cc/.duckbrain, /home/bunker-2fb945cc/qa-h3/scripts/.duckbrain — set the env var, pass --token-dir/--token-file, or use --tree-file PATH for an offline census
+VERDICT: UNVERIFIED (no token: env H3OPS_DUCKBRAIN_API_KEY is unset and no readable *.token file exists in /home/bunker-2fb945cc/.duckbrain, /home/bunker-2fb945cc/qa-h3/scripts/.duckbrain — set the env var, pass --token-dir/--token-file, or use --tree-file PATH for an offline census)
+duckbrain-census-gate: tick-chain=UNVERIFIED census=UNVERIFIED
+make verify: SKIP — DuckBrain census UNVERIFIED on a token-less machine: no DuckBrain token dir at /home/bunker-2fb945cc/.duckbrain; the tick-chain and tree census were NOT verified (install a token in /home/bunker-2fb945cc/.duckbrain or set H3_TICK_CHAIN_TOKEN_DIR/H3_TREE_CENSUS_TOKEN_DIR to enable this gate).
+make verify: board-header self-consistency guard (H3-GAP-099)
+check-board-header-consistency: git context — history-less copy: HEAD is a single synthetic root commit (the git-init shape a FROZEN sync produces with 'git archive HEAD | tar -x' + 'git init && git add -A && git commit'), so last_commit provenance may be unavailable (an unresolvable value may name an upstream commit this copy never had)
+check-board-header-consistency: board=.coding-hermes/board header=.coding-hermes/board/board.jsonl line 1 ticks_total=584 ticks_idle=0 last_commit=4851eeb
+check-board-header-consistency: A UNVERIFIED — last_commit '4851eeb' does not resolve in this history-less copy (HEAD carries 1 commit(s), so the header's upstream commit is not in this history); freshness NOT verified
+check-board-header-consistency: event-ticks recorded=319 max=584 (shapes: tick_number + tick + detail.tick)
+check-board-header-consistency: B PASS — ticks_total 584 == highest recorded tick in the event log
+check-board-header-consistency: C PASS — every tick 573..584 has at least one event
+check-board-header-consistency: D PASS — the working-tree header equals the committed header at HEAD
+PUBLIC-HEAD-VERIFY-UNVERIFIED: last_commit provenance unavailable (last_commit=4851eeb does not resolve in this history-less single-commit copy) — board consistency checks that ran: PASS; commit freshness NOT verified here (fetch history or verify on a full clone). Alert recipe: see the FLEET ALERT block in the header comment of make verify's board-header guard.
+VERDICT: UNVERIFIED (last_commit provenance unavailable: '4851eeb' does not resolve in this history-less single-commit copy — B/C/D consistency held; run a full clone to verify freshness)
+make verify: commit-message skip-directive guard (HEAD)
+check-ci-skip-tokens: PASS — no workflow-skip directive in the message of commit 214a178 (HEAD)
+make verify: DuckBrain verdict census — the composite must not say ALL PASS over UNVERIFIED (DF-H3-41/DF-H3-46)
+verdict-census: tick-chain would report UNVERIFIED — no readable token: no *.token file in /home/bunker-2fb945cc/.duckbrain
+verdict-census: tree-census would report UNVERIFIED — no token: env H3OPS_DUCKBRAIN_API_KEY is unset and no readable *.token file exists in /home/bunker-2fb945cc/.duckbrain, /home/bunker-2fb945cc/qa-h3/scripts/.duckbrain,  — set the env var, pass --token-dir/--token-file, or use --tree-file PATH for an offline census
+make verify: verdict census — 0 verified / 2 unverified (guard: tick-chain tree-census)
+make verify: verdict census SKIP — DuckBrain census UNVERIFIED on a token-less machine: no DuckBrain token dir at /home/bunker-2fb945cc/.duckbrain (nor: /home/bunker-2fb945cc/qa-h3/scripts/.duckbrain); the tick-chain and tree census were NOT verified (install a token in /home/bunker-2fb945cc/.duckbrain or set H3_TICK_CHAIN_TOKEN_DIR/H3_TREE_CENSUS_TOKEN_DIR to enable this guard).
+verify-telemetry: WARN — textfile directory unavailable or unwritable: /var/lib/node_exporter/textfile
+make verify: ALL PASS — umbrella repo is self-consistent
+make verify: SCOPE — docs + repo-consistency checks only (no code executed; both DuckBrain checks are read-only and report UNVERIFIED when their substrate is absent — jq/curl/token-file/board for the tick-chain guard, python3/token env/board for the independent tree-census walker); code-level verification is 'make verify-roundtrip' (CI: roundtrip.yml). VERDICT CENSUS (DF-H3-41/DF-H3-46): the DuckBrain guards are honest ALONE (absent substrate = UNVERIFIED lines, exit 0), but the composite used to end with ALL PASS regardless, so scripts/release.sh step 2 (exit code + this literal ALL PASS line) passed releases over a substrate nobody checked — measured on a real fresh machine as 6 UNVERIFIED lines + ALL PASS rc=0. The LAST prerequisite, verify-verdict-census (scripts/check-verdict-census.sh), re-derives both guards' UNVERIFIED conditions read-only and is what makes ALL PASS honest: it prints the census line 'N verified / M unverified (guard: <names>)', and ALL PASS only ever follows a clean census — M > 0 fails 'make verify' with an explicit FAIL line naming the guards whenever a DuckBrain token dir exists, and (DF-H3-48) degrades to the same disclosed token-less SKIP the composite takes when none does (single quotes here, not backticks: a backtick inside this double-quoted recipe would command-substitute and recursively re-invoke make verify — QA'd in tick-524), and only H3_ALLOW_UNVERIFIED=1 accepts the degraded run explicitly ('PASS (local degrade: M UNVERIFIED accepted via H3_ALLOW_UNVERIFIED)'), the same absent-substrate vocabulary the guards themselves use. The census mirrors the guards' degrade predicates (token/jq/curl/python3/board/args) and does not re-fetch the tree, so a reachable-but-truncated or unparseable DuckBrain answer remains the guards' own runtime UNVERIFIED output. Negative proof: make verify-verdict-census-selftest.
