@@ -1,0 +1,55 @@
+$ git rev-parse HEAD
+070ca451b094b27f8db0abc2413bc1e32809b018
+$ git grep -n -E "integration/roundtrip/|roundtrip.yml" -- README.md CONTRIBUTING.md docs/integration.md .github/workflows/roundtrip.yml
+.github/workflows/roundtrip.yml:7:      - "integration/roundtrip/**"
+.github/workflows/roundtrip.yml:8:      - ".github/workflows/roundtrip.yml"
+.github/workflows/roundtrip.yml:12:      - "integration/roundtrip/**"
+.github/workflows/roundtrip.yml:13:      - ".github/workflows/roundtrip.yml"
+CONTRIBUTING.md:22:4. **Test cascade** — run `integration/roundtrip/roundtrip.sh` to verify cross-language wire consistency
+CONTRIBUTING.md:32:[`integration/roundtrip/siblings.lock`](integration/roundtrip/siblings.lock). A
+CONTRIBUTING.md:43:bash integration/roundtrip/roundtrip.sh --resolve-only
+CONTRIBUTING.md:57:- Generated fixtures land in `<workspace>/h3/integration/roundtrip/fixtures`, so
+CONTRIBUTING.md:59:  run, `bash integration/roundtrip/roundtrip.sh --sync-fixtures` (or
+CONTRIBUTING.md:117:### Why CI only runs this on `integration/roundtrip/**`
+CONTRIBUTING.md:119:`.github/workflows/roundtrip.yml` is path-filtered to `integration/roundtrip/**`
+CONTRIBUTING.md:184:pages.yml; `integration/roundtrip/**` for roundtrip.yml. That is by design, not a
+README.md:248:| [integration/roundtrip/](integration/roundtrip/) | The cross-language round-trip code suite and its generated fixtures |
+README.md:266:- `.cross-harness-results/` and `_run_cross_harness.sh` — cross-harness run artifacts. The tool-managed caches (`.pytest_cache/`, `.ruff_cache/`, `integration/roundtrip/__pycache__/`) carry their own ignore files inside the directory.
+README.md:288:Satellite repos (`shim/`, `sdk-go/`, `sdk-python/`, `sdk-typescript/`, `protocol/`) have no per-satellite foremen in the live scheduler; h3-foreman verifies them from the umbrella via `make verify-roundtrip` and `integration/roundtrip/siblings.lock` pins.
+README.md:299:- `make verify-roundtrip` — the cross-language round-trip **code** suite (Python → Go, Go → Python, Go → TypeScript). Self-contained: it stages a temporary workspace, reusing the sibling SDK repos (`sdk-python`, `sdk-go`, `sdk-typescript`) when they sit next to this checkout and otherwise fetching them at the revisions pinned in `integration/roundtrip/siblings.lock` — so a bare clone of this repo runs it. Needs `go`/`node`/`npx`, plus `git` and network when the siblings are absent; see [CONTRIBUTING.md](CONTRIBUTING.md).
+README.md:302:- CI runs the round-trip only via `.github/workflows/roundtrip.yml`, which is **path-filtered to `integration/roundtrip/**`** — so a docs-only push gets green CI that never executed that suite. A green check is not by itself proof that code ran; check which workflow actually fired.
+docs/integration.md:655:`get-h3/h3/.github/workflows/roundtrip.yml@main` via a reusable workflow
+docs/integration.md:659:it fires only for in-repo changes under `integration/roundtrip/**`.
+docs/integration.md:671:`roundtrip` job calling `get-h3/h3/.github/workflows/roundtrip.yml@main`:
+$ sed -n 3,17p .github/workflows/roundtrip.yml
+on:
+  push:
+    branches: [main]
+    paths:
+      - "integration/roundtrip/**"
+      - ".github/workflows/roundtrip.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "integration/roundtrip/**"
+      - ".github/workflows/roundtrip.yml"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [protocol-updated]
+  workflow_call:
+$ sed -n 646,660p docs/integration.md
+## 8. Cross-repo round-trip CI (protocol-updated)
+
+The umbrella's cross-language round-trip verification runs when the protocol
+changes, and now also when an SDK repo is touched via its own sync workflow.
+
+**Trigger chain.** The protocol repo sends a `repository_dispatch` event to
+each SDK repo (and to `get-h3/h3` directly) when the OpenAPI spec changes.
+Each SDK's `sync-protocol.yml` runs its sync/regenerate job, then a
+`roundtrip` job that calls
+`get-h3/h3/.github/workflows/roundtrip.yml@main` via a reusable workflow
+(`workflow_call` — no secrets or PAT required). The h3 workflow itself can
+also be run manually via `workflow_dispatch`, or directly dispatched with
+`repository_dispatch` types `[protocol-updated]`. On `push`/`pull_request`
+it fires only for in-repo changes under `integration/roundtrip/**`.
+
