@@ -1,0 +1,8 @@
+First launch observation, h3-qa-2026-12-10-16-49-38, from terminal output captured before the launch log was overwritten on retry:
+/home/kara/.hermes/scripts/bunker-qa.sh: line 6084: /home/kara/.hermes/qa/evidence/h3/h3-qa-2026-12-10-16-49-38/evidence.jsonl: No such file or directory
+TARGET-BINDING repo=/home/kara/get-h3/h3; target=h3; runner=h3-qa; repo-identity=h3; verdict=bound
+Additional missing-parent errors at lines 5792, 6046, 6049, 6055, and 6177.
+agent=109b18fe @ bunker-drs-01
+→ destroying temp agent 109b18fe
+TEARDOWN-GONE
+The full original log was overwritten by the retry. This is a partial observation, not the preserved full log.
