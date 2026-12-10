@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Cold-start + warm-battery timing for the documented TypeScript arm.
+
+Spawn `npx tsx harness3.ts` on :9193, poll /v1/health until 200, record cold
+start, run the h3-test battery 3x against the warm process, then stop the server
+by exact pid (process group) and verify the port is released.
+"""
+import json
+import os
+import signal
+import subprocess
+import time
+import urllib.request
+
+ARM = "/home/kara/.hermes/cache/scratch/h3-dogfood-2026-12-10/ts-arm"
+H3TEST = "/home/kara/.hermes/cache/scratch/h3-dogfood-2026-12-10/venv-tools/bin/h3-test"
+PORT = 9193
+URL = f"http://localhost:{PORT}/v1/health"
+
+env = dict(os.environ)
+env["PORT"] = str(PORT)
+
+out = {"port": PORT, "cold_start_ms": None, "battery_runs_ms": [], "battery_rc": [], "battery_totals": []}
+
+t0 = time.monotonic()
+proc = subprocess.Popen(
+    ["npx", "tsx", "harness3.ts"],
+    cwd=ARM,
+    env=env,
+    stdout=subprocess.PIPE,
+    stderr=subprocess.STDOUT,
+    start_new_session=True,
+)
+ready_at = None
+for _ in range(400):
+    try:
+        with urllib.request.urlopen(URL, timeout=0.5) as r:
+            if r.status == 200:
+                ready_at = time.monotonic()
+                break
+    except Exception:
+        time.sleep(0.02)
+out["cold_start_ms"] = None if ready_at is None else round((ready_at - t0) * 1000, 1)
+out["spawn_pid"] = proc.pid
+
+if ready_at is not None:
+    for i in range(3):
+        s = time.monotonic()
+        p = subprocess.run([H3TEST, "--endpoint", f"http://localhost:{PORT}"],
+                           capture_output=True, text=True)
+        ms = round((time.monotonic() - s) * 1000, 1)
+        out["battery_runs_ms"].append(ms)
+        out["battery_rc"].append(p.returncode)
+        total = [ln.strip() for ln in p.stdout.splitlines() if "TOTAL" in ln]
+        out["battery_totals"].append(total[0] if total else "")
+
+# teardown: signal the whole session, then verify
+try:
+    os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+except ProcessLookupError:
+    pass
+try:
+    proc.wait(timeout=10)
+except subprocess.TimeoutExpired:
+    os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+time.sleep(0.5)
+
+alive = subprocess.run(["ss", "-ltn"], capture_output=True, text=True).stdout
+out["port_released"] = f":{PORT}" not in alive
+print(json.dumps(out, indent=1))

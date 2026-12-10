@@ -1,0 +1,367 @@
+Target health: version=1.0.0 uptime_seconds=(not reported) active_sessions=(not reported)
+{
+  "results": [
+    {
+      "name": "health_ok",
+      "passed": true,
+      "detail": "200 OK, status=ok",
+      "duration_ms": 0.7811971008777618,
+      "category": "Health & Protocol"
+    },
+    {
+      "name": "health_version",
+      "passed": true,
+      "detail": "version='1.0.0', protocol_version='1.0'",
+      "duration_ms": 0.7077411282807589,
+      "category": "Health & Protocol"
+    },
+    {
+      "name": "health_transport",
+      "passed": true,
+      "detail": "transport='rest'",
+      "duration_ms": 0.675230985507369,
+      "category": "Health & Protocol"
+    },
+    {
+      "name": "health_capabilities",
+      "passed": true,
+      "detail": "2 capabilities: ['text', 'end']",
+      "duration_ms": 0.6710630841553211,
+      "category": "Health & Protocol"
+    },
+    {
+      "name": "health_content_type",
+      "passed": true,
+      "detail": "Content-Type=application/json",
+      "duration_ms": 0.7029219996184111,
+      "category": "Health & Protocol"
+    },
+    {
+      "name": "health_latency",
+      "passed": true,
+      "detail": "0.7ms",
+      "duration_ms": 0.7069890853017569,
+      "category": "Health & Protocol"
+    },
+    {
+      "name": "health_idempotent",
+      "passed": true,
+      "detail": "stable status='ok'",
+      "duration_ms": 1.3980991207063198,
+      "category": "Health & Protocol"
+    },
+    {
+      "name": "process_returns_decision",
+      "passed": true,
+      "detail": "decision='text'",
+      "duration_ms": 0.9926781058311462,
+      "category": "Process Basic Flows"
+    },
+    {
+      "name": "process_decision_has_id",
+      "passed": true,
+      "detail": "decision_id=2967dfa3-a691-4e40-abd3-",
+      "duration_ms": 0.9557311423122883,
+      "category": "Process Basic Flows"
+    },
+    {
+      "name": "process_decision_has_type",
+      "passed": true,
+      "detail": "decision='text'",
+      "duration_ms": 0.9702469687908888,
+      "category": "Process Basic Flows"
+    },
+    {
+      "name": "process_text_finished_false",
+      "passed": false,
+      "detail": "Expected finished=false, got True (battery convention: a message containing 'do not finish' must return text with finished=false \u2014 see docs/integration.md 'Partial turns')",
+      "duration_ms": 0.9723010007292032,
+      "category": "Process Basic Flows"
+    },
+    {
+      "name": "process_text_finished_true",
+      "passed": true,
+      "detail": "text.finished=true",
+      "duration_ms": 0.9698469657450914,
+      "category": "Process Basic Flows"
+    },
+    {
+      "name": "process_multiple_turns",
+      "passed": true,
+      "detail": "10 turns OK, last decision='text'",
+      "duration_ms": 9.095537010580301,
+      "category": "Process Basic Flows"
+    },
+    {
+      "name": "process_session_isolation",
+      "passed": true,
+      "detail": "test-iso_a-a716f43f \u2260 test-iso_b-5c08a2a0",
+      "duration_ms": 1.757886027917266,
+      "category": "Process Basic Flows"
+    },
+    {
+      "name": "process_preserves_history",
+      "passed": true,
+      "detail": "history preserved (4 entries)",
+      "duration_ms": 1.0485020466148853,
+      "category": "Process Basic Flows"
+    },
+    {
+      "name": "decision_tool_call",
+      "passed": true,
+      "detail": "Optional test \u2014 harness returned 'text'; tool_call capability unverified but protocol valid",
+      "duration_ms": 1.0299480054527521,
+      "category": "Decision Types"
+    },
+    {
+      "name": "decision_tool_call_valid_name",
+      "passed": true,
+      "detail": "Skipped \u2014 decision='text'",
+      "duration_ms": 0.9824798908084631,
+      "category": "Decision Types"
+    },
+    {
+      "name": "decision_tool_call_valid_params",
+      "passed": true,
+      "detail": "Skipped \u2014 decision='text'",
+      "duration_ms": 1.0380428284406662,
+      "category": "Decision Types"
+    },
+    {
+      "name": "decision_llm_call",
+      "passed": true,
+      "detail": "Skipped \u2014 harness returned 'text'",
+      "duration_ms": 1.0006430093199015,
+      "category": "Decision Types"
+    },
+    {
+      "name": "decision_delegate",
+      "passed": true,
+      "detail": "Skipped \u2014 harness returned 'text'",
+      "duration_ms": 0.9298720397055149,
+      "category": "Decision Types"
+    },
+    {
+      "name": "decision_end",
+      "passed": true,
+      "detail": "Optional \u2014 harness returned 'text', never hit end",
+      "duration_ms": 5.7660299353301525,
+      "category": "Decision Types"
+    },
+    {
+      "name": "result_tool_success",
+      "passed": true,
+      "detail": "tool_result accepted, status=200",
+      "duration_ms": 1.904939068481326,
+      "category": "Result Handling"
+    },
+    {
+      "name": "result_tool_failure",
+      "passed": true,
+      "detail": "failure accepted, status=200",
+      "duration_ms": 1.8648940604180098,
+      "category": "Result Handling"
+    },
+    {
+      "name": "result_llm_response",
+      "passed": true,
+      "detail": "llm_response accepted",
+      "duration_ms": 2.080162987112999,
+      "category": "Result Handling"
+    },
+    {
+      "name": "result_text_sent",
+      "passed": true,
+      "detail": "text_sent accepted",
+      "duration_ms": 2.2259620018303394,
+      "category": "Result Handling"
+    },
+    {
+      "name": "result_delegate_result",
+      "passed": true,
+      "detail": "delegate_result accepted",
+      "duration_ms": 2.624412067234516,
+      "category": "Result Handling"
+    },
+    {
+      "name": "result_error",
+      "passed": true,
+      "detail": "error handled gracefully, status=200",
+      "duration_ms": 2.350443974137306,
+      "category": "Result Handling"
+    },
+    {
+      "name": "result_wait_timeout",
+      "passed": true,
+      "detail": "wait_timeout accepted",
+      "duration_ms": 2.2558278869837523,
+      "category": "Result Handling"
+    },
+    {
+      "name": "malformed_json",
+      "passed": true,
+      "detail": "Status 400 (rejected)",
+      "duration_ms": 1.045075012370944,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "missing_session_id",
+      "passed": true,
+      "detail": "Status 400",
+      "duration_ms": 1.234997995197773,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "unknown_decision_type",
+      "passed": true,
+      "detail": "400 (rejected as expected)",
+      "duration_ms": 2.4275770410895348,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "empty_message",
+      "passed": true,
+      "detail": "Status 200",
+      "duration_ms": 1.1719099711626768,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "very_long_message",
+      "passed": true,
+      "detail": "Status 200",
+      "duration_ms": 3.8635358214378357,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "unicode_message",
+      "passed": true,
+      "detail": "Status 200",
+      "duration_ms": 1.3805169146507978,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "no_tools_available",
+      "passed": true,
+      "detail": "decision='text' (no tool_call)",
+      "duration_ms": 1.3025528751313686,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "no_models_available",
+      "passed": true,
+      "detail": "decision='text' (no llm_call)",
+      "duration_ms": 1.3100560754537582,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "cancel_mid_processing",
+      "passed": true,
+      "detail": "200 OK",
+      "duration_ms": 2.4364530108869076,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "cancel_unknown_session",
+      "passed": true,
+      "detail": "404",
+      "duration_ms": 1.1769498232752085,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "session_not_found",
+      "passed": true,
+      "detail": "404",
+      "duration_ms": 1.142336055636406,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "session_status_completed",
+      "passed": true,
+      "detail": "status='completed'",
+      "duration_ms": 3.338063135743141,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "session_get_after_process",
+      "passed": true,
+      "detail": "GET session 200: session_id + started_at=2026-12-10T03:22:57.088Z",
+      "duration_ms": 2.383494982495904,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "session_delete_terminates",
+      "passed": true,
+      "detail": "DELETE session 200: terminated=true, session_id=test-delete-c9d075a1",
+      "duration_ms": 2.579007064923644,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "session_get_after_delete",
+      "passed": true,
+      "detail": "404 (session forgotten after DELETE)",
+      "duration_ms": 5.470833973959088,
+      "category": "Error & Edge Cases"
+    },
+    {
+      "name": "concurrent_sessions",
+      "passed": true,
+      "detail": "10/10 sessions responded",
+      "duration_ms": 23.758135037496686,
+      "category": "Stress & Performance"
+    },
+    {
+      "name": "rapid_process_calls",
+      "passed": true,
+      "detail": "50/50 in 0.06s",
+      "duration_ms": 57.70289897918701,
+      "category": "Stress & Performance"
+    },
+    {
+      "name": "loop_convergence",
+      "passed": true,
+      "detail": "Optional \u2014 last decision 'text'; convergence soft-passed",
+      "duration_ms": 45.59444100596011,
+      "category": "Stress & Performance"
+    },
+    {
+      "name": "decision_latency",
+      "passed": true,
+      "detail": "worst=1ms, avg=1ms",
+      "duration_ms": 5.575426854193211,
+      "category": "Stress & Performance"
+    },
+    {
+      "name": "memory_stable",
+      "passed": true,
+      "detail": "growth ratio 10.91\u00d7 (early=326B, late=3563B)",
+      "duration_ms": 139.79577412828803,
+      "category": "Stress & Performance"
+    }
+  ],
+  "total": 48,
+  "passed": 47,
+  "failed": 1,
+  "duration_ms": 354.47719297371805,
+  "timestamp": "2026-12-10T03:22:57.370959+00:00",
+  "all_passing": false,
+  "latency": {
+    "min_ms": 0.67,
+    "p50_ms": 1.31,
+    "p90_ms": 9.1,
+    "p95_ms": 45.59,
+    "p99_ms": 139.8,
+    "max_ms": 139.8,
+    "mean_ms": 7.36
+  },
+  "target_health": {
+    "version": "1.0.0",
+    "uptime_seconds": null,
+    "active_sessions": null,
+    "capabilities": [
+      "text",
+      "end"
+    ],
+    "identity_line": "Target health: version=1.0.0 uptime_seconds=(not reported) active_sessions=(not reported)"
+  },
+  "target_warnings": []
+}

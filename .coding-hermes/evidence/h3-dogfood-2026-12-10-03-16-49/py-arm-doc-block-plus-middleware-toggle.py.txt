@@ -1,0 +1,30 @@
+import os
+import uvicorn
+from fastapi import FastAPI
+from h3_harness import BaseHarness, Decision, DecisionType, TextResponse, End, create_router
+
+# NOTE: docs/sdk.html's Python tab ends at this include_router line. The SDK's
+# own examples (h3_harness/examples/echo.py, minimal.py) additionally call
+# add_middleware(app). ARM_PY_MW=1 toggles that call so both shapes can be graded.
+if os.environ.get("ARM_PY_MW") == "1":
+    from h3_harness import add_middleware
+
+
+class Echo(BaseHarness):
+    async def on_process(self, req):
+        c = (req.message.content or "").lower()
+        partial = ("do not finish" in c) or ("start a thought" in c) or c.rstrip().endswith("...")
+        return Decision(decision=DecisionType.TEXT,
+                        text=TextResponse(content="Echo: %s" % req.message.content, finished=not partial))
+
+    async def on_result(self, req):
+        return Decision(decision=DecisionType.END, end=End(reason="task_complete"))
+
+
+app = FastAPI()
+app.include_router(create_router(Echo()))
+if os.environ.get("ARM_PY_MW") == "1":
+    add_middleware(app)
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "9191")))

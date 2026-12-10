@@ -1,0 +1,52 @@
+[
+ {
+  "with_add_middleware": false,
+  "port": 19201,
+  "cold_start_ms": 292.0,
+  "rc": 1,
+  "total": 48,
+  "fails": [
+   {
+    "name": "process_preserves_history",
+    "detail": "history shrank: 4 -> 0"
+   },
+   {
+    "name": "cancel_unknown_session",
+    "detail": "Expected 404, got 200"
+   },
+   {
+    "name": "session_not_found",
+    "detail": "Expected 404, got 200"
+   },
+   {
+    "name": "session_get_after_process",
+    "detail": "missing started_at (ISO-8601 required)"
+   }
+  ]
+ },
+ {
+  "with_add_middleware": true,
+  "port": 19202,
+  "cold_start_ms": 320.0,
+  "rc": 1,
+  "total": 48,
+  "fails": [
+   {
+    "name": "process_preserves_history",
+    "detail": "history shrank: 4 -> 0"
+   },
+   {
+    "name": "cancel_unknown_session",
+    "detail": "Expected 404, got 200"
+   },
+   {
+    "name": "session_not_found",
+    "detail": "Expected 404, got 200"
+   },
+   {
+    "name": "session_get_after_process",
+    "detail": "missing started_at (ISO-8601 required)"
+   }
+  ]
+ }
+]

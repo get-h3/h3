@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -u
+PORT=29191
+. "$HOME/leg-venv/bin/activate"
+PORT=$PORT python "$HOME/leg-harness.py" > "$HOME/harness2.log" 2>&1 &
+HPID=$!
+ok=0
+for i in $(seq 1 120); do
+  if curl -sf "http://127.0.0.1:$PORT/v1/health" >/dev/null 2>&1; then ok=1; break; fi
+  sleep 0.1
+done
+echo "ready=$ok"
+h3-test --endpoint "http://127.0.0.1:$PORT" --json > "$HOME/battery.json" 2> "$HOME/battery.err"
+echo "json_rc=$?"
+python3 - "$HOME/battery.json" <<'PYEOF'
+import json, sys
+raw = open(sys.argv[1]).read()
+d = json.loads(raw[raw.index("{"):])
+res = d["results"]
+fails = [r for r in res if not r["passed"]]
+print("total", len(res), "fails", len(fails))
+for f in fails:
+    print("-", f["name"], "|", f["category"], "|", f["detail"][:300])
+PYEOF
+kill $HPID 2>/dev/null
+wait $HPID 2>/dev/null

@@ -1,0 +1,21 @@
+{
+ "port": 9193,
+ "cold_start_ms": 620.6,
+ "battery_runs_ms": [
+  538.4,
+  542.8,
+  454.3
+ ],
+ "battery_rc": [
+  0,
+  0,
+  0
+ ],
+ "battery_totals": [
+  "TOTAL                               48/48  PASSED",
+  "TOTAL                               48/48  PASSED",
+  "TOTAL                               48/48  PASSED"
+ ],
+ "spawn_pid": 1584847,
+ "port_released": true
+}

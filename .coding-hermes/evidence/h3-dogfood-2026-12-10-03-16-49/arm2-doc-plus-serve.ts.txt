@@ -1,0 +1,46 @@
+// Arm 2 = docs/sdk.html TypeScript tab, verbatim, PLUS the one thing the page
+// omits: a server. The page's "Run:" line is `npx tsx harness.ts`, which exits
+// immediately because it only exports `app`. A real user's minimal fix is to
+// serve it on the battery's default port.
+import { Hono } from "hono";
+import { serve } from "@hono/node-server";
+import { createH3Router } from "@get-h3/h3-harness-sdk";
+import type { Harness, Decision, ProcessRequest } from "@get-h3/h3-harness-sdk";
+
+
+const echo: Harness = {
+  async onProcess(req: ProcessRequest): Promise<Decision> {
+    return {
+      decision: "text",
+      decision_id: crypto.randomUUID(),
+      text: { content: `Echo: ${req.message.content}`, finished: true },
+    };
+  },
+
+  async onResult(_req): Promise<Decision> {
+    return {
+      decision: "end",
+      decision_id: crypto.randomUUID(),
+      end: { reason: "task_complete" },
+    };
+  },
+
+  health() {
+    return {
+      status: "ok",
+      version: "1.0.0",
+      transport: "rest",
+      protocol_version: "1.0",
+      capabilities: ["text", "end"],
+    };
+  },
+};
+
+
+const app = new Hono();
+app.route("/", createH3Router(echo));
+
+const port = Number(process.env.PORT ?? 9191);
+serve({ fetch: app.fetch, port }, (info) => {
+  console.log(`listening on :${info.port}`);
+});

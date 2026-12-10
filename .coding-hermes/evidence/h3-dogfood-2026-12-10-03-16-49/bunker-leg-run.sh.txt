@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -u
+PORT=29191
+. "$HOME/leg-venv/bin/activate"
+echo "== start harness =="
+S=$(date +%s%N)
+PORT=$PORT python "$HOME/leg-harness.py" > "$HOME/harness.log" 2>&1 &
+HPID=$!
+echo "harness_pid=$HPID"
+ok=0
+for i in $(seq 1 120); do
+  if curl -sf "http://127.0.0.1:$PORT/v1/health" >/dev/null 2>&1; then ok=1; break; fi
+  sleep 0.1
+done
+echo "cold_start_ms=$(( ($(date +%s%N)-S)/1000000 )) ready=$ok"
+if [ $ok -ne 1 ]; then
+  echo HARNESS_NOT_READY
+  tail -20 "$HOME/harness.log"
+  kill $HPID 2>/dev/null
+  exit 12
+fi
+curl -s "http://127.0.0.1:$PORT/v1/health"
+echo ""
+echo "== battery =="
+S=$(date +%s%N)
+h3-test --endpoint "http://127.0.0.1:$PORT" > "$HOME/battery.log" 2>&1
+BRC=$?
+echo "battery_rc=$BRC battery_ms=$(( ($(date +%s%N)-S)/1000000 ))"
+cat "$HOME/battery.log" | tail -14
+echo "== teardown =="
+kill $HPID 2>/dev/null
+wait $HPID 2>/dev/null
+sleep 1
+curl -sf "http://127.0.0.1:$PORT/v1/health" >/dev/null 2>&1 && echo PORT_STILL_OPEN || echo port_closed

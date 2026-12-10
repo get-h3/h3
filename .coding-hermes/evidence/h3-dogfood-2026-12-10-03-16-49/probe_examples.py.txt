@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Grade the SDK-shipped reference examples against the shipped battery."""
+import json
+import os
+import signal
+import subprocess
+import time
+import urllib.request
+
+ROOT = "/home/kara/.hermes/cache/scratch/h3-dogfood-2026-12-10"
+PY = f"{ROOT}/venv-py/bin/python"
+H3TEST = f"{ROOT}/venv-py/bin/h3-test"
+
+
+def run_mod(mod, port):
+    env = dict(os.environ)
+    proc = subprocess.Popen([PY, "-m", mod, str(port)], env=env,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            start_new_session=True)
+    url = f"http://127.0.0.1:{port}/v1/health"
+    ready = False
+    for _ in range(500):
+        try:
+            with urllib.request.urlopen(url, timeout=0.5) as r:
+                if r.status == 200:
+                    ready = True
+                    break
+        except Exception:
+            time.sleep(0.02)
+    out = {"module": mod, "port": port, "ready": ready}
+    if ready:
+        p = subprocess.run([H3TEST, "--endpoint", f"http://127.0.0.1:{port}", "--json"],
+                           capture_output=True, text=True)
+        raw = p.stdout
+        d = json.loads(raw[raw.index("{"):])
+        out.update({"rc": p.returncode, "total": len(d["results"]),
+                    "fails": [r["name"] for r in d["results"] if not r["passed"]]})
+    os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    time.sleep(0.4)
+    return out
+
+
+print(json.dumps([run_mod("h3_harness.examples.echo", 19203),
+                  run_mod("h3_harness.examples.minimal", 19204)], indent=1))

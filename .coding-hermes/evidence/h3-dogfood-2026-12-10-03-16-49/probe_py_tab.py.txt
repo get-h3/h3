@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Grade the docs/sdk.html Python tab block, with and without add_middleware()."""
+import json
+import os
+import signal
+import subprocess
+import time
+import urllib.request
+
+ROOT = "/home/kara/.hermes/cache/scratch/h3-dogfood-2026-12-10"
+PY = f"{ROOT}/venv-py/bin/python"
+H3TEST = f"{ROOT}/venv-py/bin/h3-test"
+
+
+def run_arm(port, with_mw):
+    env = dict(os.environ)
+    env["PORT"] = str(port)
+    env["ARM_PY_MW"] = "1" if with_mw else "0"
+    proc = subprocess.Popen([PY, f"{ROOT}/py-arm.py"], env=env,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            start_new_session=True)
+    url = f"http://127.0.0.1:{port}/v1/health"
+    t0 = time.monotonic()
+    ready = False
+    for _ in range(400):
+        try:
+            with urllib.request.urlopen(url, timeout=0.5) as r:
+                if r.status == 200:
+                    ready = True
+                    break
+        except Exception:
+            time.sleep(0.02)
+    cold = round((time.monotonic() - t0) * 1000, 1) if ready else None
+    res = {"with_add_middleware": with_mw, "port": port, "cold_start_ms": cold}
+    if ready:
+        p = subprocess.run([H3TEST, "--endpoint", f"http://127.0.0.1:{port}", "--json"],
+                           capture_output=True, text=True)
+        raw = p.stdout
+        d = json.loads(raw[raw.index("{"):])
+        fails = [{"name": r["name"], "detail": r["detail"][:160]} for r in d["results"] if not r["passed"]]
+        res.update({"rc": p.returncode, "total": len(d["results"]), "fails": fails})
+    os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    time.sleep(0.4)
+    return res
+
+
+print(json.dumps([run_arm(19201, False), run_arm(19202, True)], indent=1))

@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Fresh-agent install leg (dogfood tick h3-dogfood-2026-12-10-03-16-49), attempt 2.
+# Documented PyPI install path: venv + pip install, a harness built from the
+# Python SDK, then the 48-test battery as the proof. No repo checkout assumed.
+set -u
+PORT=29191
+echo "== toolchain =="
+python3 -V; git --version; (node -v || echo "node: ABSENT"); (go version || echo "go: ABSENT")
+
+echo "== venv =="
+S=$(date +%s%N)
+python3 -m venv "$HOME/leg-venv" || { echo "VENV_FAILED"; exit 10; }
+echo "venv_ms=$(( ($(date +%s%N)-S)/1000000 ))"
+
+. "$HOME/leg-venv/bin/activate"
+echo "== pip install =="
+S=$(date +%s%N)
+pip install -q --no-cache-dir hermes-h3-shim h3-harness-sdk uvicorn fastapi > pip.log 2>&1
+RC=$?
+echo "pip_rc=$RC pip_ms=$(( ($(date +%s%N)-S)/1000000 ))"
+if [ $RC -ne 0 ]; then echo "PIP_FAILED"; tail -20 pip.log; exit 11; fi
+h3-test --version
+python "$HOME/versions.py" 2>/dev/null || true
+cat > "$HOME/versions.py" <<PYV
+import importlib.metadata as m, h3_harness
+print("sdk_dist", m.version("h3-harness-sdk"), "module_version", getattr(h3_harness, "__version__", "?"))
+PYV
+python "$HOME/versions.py"
+
+echo "== harness =="
+cat > "$HOME/harness.py" <<'PY'
+import os, uvicorn
+from fastapi import FastAPI
+from h3_harness import BaseHarness, Decision, DecisionType, TextResponse, End, create_router
+
+class Echo(BaseHarness):
+    async def on_process(self, req):
+        c = (req.message.content or "").lower()
+        partial = "do not finish" in c or "start a thought" in c or c.rstrip().endswith("...")
+        return Decision(decision=DecisionType.TEXT,
+                        text=TextResponse(content=f"Echo: {req.message.content}", finished=not partial))
+
+    async def on_result(self, req):
+        return Decision(decision=DecisionType.END, end=End(reason="task_complete"))
+
+app = FastAPI()
+app.include_router(create_router(Echo()))
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 9191)))
+PY
+
+S=$(date +%s%N)
+PORT=$PORT python "$HOME/harness.py" > "$HOME/harness.log" 2>&1 &
+HPID=$!
+echo "harness_pid=$HPID"
+ok=0
+for i in $(seq 1 100); do
+  if curl -sf "http://127.0.0.1:$PORT/v1/health" >/dev/null 2>&1; then ok=1; break; fi
+  sleep 0.1
+done
+echo "cold_start_ms=$(( ($(date +%s%N)-S)/1000000 )) ready=$ok"
+if [ $ok -ne 1 ]; then echo "HARNESS_NOT_READY"; tail -20 "$HOME/harness.log"; kill $HPID 2>/dev/null; exit 12; fi
+curl -s "http://127.0.0.1:$PORT/v1/health"; echo
+
+echo "== battery =="
+S=$(date +%s%N)
+h3-test --endpoint "http://127.0.0.1:$PORT" > "$HOME/battery.log" 2>&1
+BRC=$?
+echo "battery_rc=$BRC battery_ms=$(( ($(date +%s%N)-S)/1000000 ))"
+grep -E 'TOTAL|Duration|Latency|Target health' "$HOME/battery.log"
+kill $HPID 2>/dev/null
+wait $HPID 2>/dev/null
+echo "== teardown =="
+curl -sf "http://127.0.0.1:$PORT/v1/health" >/dev/null 2>&1 && echo "PORT_STILL_OPEN" || echo "port_closed"

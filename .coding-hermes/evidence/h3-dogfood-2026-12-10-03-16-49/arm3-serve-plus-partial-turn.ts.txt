@@ -1,0 +1,50 @@
+// Arm 3 = docs/sdk.html TypeScript tab + the two conventions the SHIPPED
+// battery enforces (sdk-typescript/AGENTS.md:98-100 names them; docs/sdk.html
+// does not): partial turns must return finished=false, and the harness must
+// serve itself.
+import { Hono } from "hono";
+import { serve } from "@hono/node-server";
+import { createH3Router } from "@get-h3/h3-harness-sdk";
+import type { Harness, Decision, ProcessRequest } from "@get-h3/h3-harness-sdk";
+
+const echo: Harness = {
+  async onProcess(req: ProcessRequest): Promise<Decision> {
+    const c = (req.message.content || "").toLowerCase();
+    const partial =
+      c.includes("do not finish") ||
+      c.includes("start a thought") ||
+      c.includes("incomplete") ||
+      c.trimEnd().endsWith("...");
+    return {
+      decision: "text",
+      decision_id: crypto.randomUUID(),
+      text: { content: `Echo: ${req.message.content}`, finished: !partial },
+    };
+  },
+
+  async onResult(_req): Promise<Decision> {
+    return {
+      decision: "end",
+      decision_id: crypto.randomUUID(),
+      end: { reason: "task_complete" },
+    };
+  },
+
+  health() {
+    return {
+      status: "ok",
+      version: "1.0.0",
+      transport: "rest",
+      protocol_version: "1.0",
+      capabilities: ["text", "end"],
+    };
+  },
+};
+
+const app = new Hono();
+app.route("/", createH3Router(echo));
+
+const port = Number(process.env.PORT ?? 9192);
+serve({ fetch: app.fetch, port }, (info) => {
+  console.log(`listening on :${info.port}`);
+});
