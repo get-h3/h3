@@ -1,0 +1,8 @@
+WARN: node+npm install failed (offline agent?) — ui-probe frontend/ arm will grade ENV-BLOCKED: curl: (23) client returned ERROR on write of 1360 bytes
+HARNESS-COMPOSE=ok
+HARNESS_NODE=missing
+teardown project=h3: removed compose leftovers before the docker legs:
+teardown: rm battery container 030b18490974
+teardown: rm battery container b4b4c61f4538
+teardown: rm battery container f1fd484393e3
+CELLS-DONE
