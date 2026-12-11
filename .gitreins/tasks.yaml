@@ -1279,3 +1279,36 @@ tasks:
     of these committed facts is absent or contradicted by the tree.'
   status: in_progress
   created_at: '2026-12-08T00:45:07.955726+00:00'
+- id: DOC-54
+  title: SDK site TS tab never serves; fix pages to serve + partial turns
+  criteria:
+  - 'At the graded commit, (a) grep -c @hono/node-server docs/sdk.html docs/index.html
+    docs/guide.html returns a count >= 1 for each file, and each file that prints
+    the TS example contains the partial-turn handling lines: the literal token do
+    not finish and the expression finished: !partial (grep -c "do not finish" docs/sdk.html
+    docs/index.html docs/guide.html is >= 1 per file); each TS block also carries
+    a serve({ fetch: app.fetch, port: 9191 }) call; (b) .coding-hermes/evidence/DOC-54-DOC-55/typescript-sdk-battery.json,
+    typescript-index-battery.json and typescript-guide-battery.json each contain the
+    tokens "passed": 48 and "failed": 0 and "all_passing": true, with the verbatim
+    blocks and an INDEX.md committed beside them. PROOF: paste the grep counts for
+    @hono/node-server and for do not finish per page, one serve-call line per page,
+    and the total/passed/failed/all_passing values read from each of the three battery
+    JSON files at the graded commit. FAILIF: a page printing the TS example misses
+    the do not finish token or the serve call, or any of the three battery JSONs does
+    not show passed 48, failed 0, all_passing true.'
+  status: complete
+  created_at: '2026-12-11T04:27:49.506102+00:00'
+  completed_at: '2026-12-11T04:36:09.891343+00:00'
+- id: DOC-55
+  title: SDK site Python tab example scores 44/48; fix block to 48/48
+  criteria:
+  - 'At the graded commit, run these three commands and read their outputs: grep -c
+    48-test docs/sdk.html must print 1 or more; grep -c not battery-clean docs/sdk.html
+    must print 1 or more (the phrase not battery-clean is on one line); grep -c "all_passing.:
+    true" .coding-hermes/evidence/DOC-54-DOC-55/python-sdk-battery.json must print
+    1 or more, and grep -c "passed.: 48" on that same file must print 1 or more. PROOF:
+    paste the numeric output of each grep command exactly as the run_command tool
+    returned it. FAILIF: any of the four greps prints 0 or errors.'
+  status: complete
+  created_at: '2026-12-11T04:34:32.815755+00:00'
+  completed_at: '2026-12-11T04:36:59.123885+00:00'
