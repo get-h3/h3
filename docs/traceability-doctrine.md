@@ -75,7 +75,7 @@ marker when this section was written. The form is one line with eleven fields
 footer, commit `4bafee1` (files DOC-46 and DOC-47 from the docs-audit tick):
 
 ```
-ch:trace row=DOC-46 spec=CONTRIBUTING.md#what-make-verify-does-not-cover wave=none:serial-docs-audit-tick test=none:doc-audit-no-test-arm doc=CONTRIBUTING.md prompt=/home/kara/.hermes/skills/coding-hermes/coding-hermes-docs/SKILL.md evidence=.coding-hermes/evidence/h3-ops-2026-12-02-22-04-20/docs-audit-transcript.txt witness=none:static-source-vs-doc-differential-captured-in-evidence-artifact verdict=none:open-finding commit=none:open memory=/docs-audit/h3-ops-2026-12-02-22-04-20
+ch:trace row=DOC-46 spec=CONTRIBUTING.md#what-make-verify-does-not-cover wave=none:serial-docs-audit-tick test=none:doc-audit-no-test-arm doc=CONTRIBUTING.md prompt=.coding-hermes/evidence/h3-ops-2026-12-02-22-04-20/docs-audit-transcript.txt evidence=.coding-hermes/evidence/h3-ops-2026-12-02-22-04-20/docs-audit-transcript.txt witness=none:static-source-vs-doc-differential-captured-in-evidence-artifact verdict=none:open-finding commit=none:open memory=/docs-audit/h3-ops-2026-12-02-22-04-20
 ```
 
 Field by field (values are the real ones from that footer):
@@ -199,8 +199,12 @@ Actions run.
 
 - **Judge run directories** (`.gitreins/history/`) — workspace-local; the
   verdict text is the published record.
-- **Fleet host paths, dashboards and credentials** — the board and events name
-  rows, commits, run ids and workflow names only.
+- **Credentials** are withheld, but operator host paths are not: the git-tracked
+  board and events contain them in row and event text. On 2026-12-11,
+  `bash .coding-hermes/evidence/h3-docs-2026-12-09-10-23-45/census-host-paths.sh`
+  reported 206 matching lines in `tasks.jsonl` and 70 in `events.jsonl`, plus
+  zero on doctrine line 46 (276 total; exit 1). The script's fixed line 46 no
+  longer points to the example marker, so that zero does not measure the marker.
 
 ## 5. Re-running the local gates
 
