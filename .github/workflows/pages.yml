@@ -30,6 +30,12 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # INT-CI-42 — the "Remove github-pages artifacts from earlier attempts"
+  # cleanup step (INT-CI-40) calls gh api --method DELETE on run artifacts,
+  # which the artifacts API authorizes only with actions: write. Without it a
+  # --failed rerun of the deploy job dies with HTTP 403 "Resource not
+  # accessible by integration" before it can even re-upload.
+  actions: write
 
 concurrency:
   group: pages
