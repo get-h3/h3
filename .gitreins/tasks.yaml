@@ -1331,3 +1331,17 @@ tasks:
     launch defect is complete.'
   status: in_progress
   created_at: '2026-12-11T05:18:57.270284+00:00'
+- id: RELEASE-H3-015
+  title: release.sh dry-run passes while the changelog header cannot be promoted
+  criteria:
+  - "PROOF: at commit 481834a, bash scripts/release-changelog-promote-selftest.sh\
+    \ exits 0 printing '50 passed, 0 failed / RESULT: PASS' and make verify exits\
+    \ 0 printing 'ALL PASS \u2014 umbrella repo is self-consistent'; the selftest\
+    \ drives bash scripts/release.sh itself on disposable fake-origin fixtures with\
+    \ a stubbed gh covering both the candidate heading shape and the conventional\
+    \ [Unreleased] shape. FAILIF: any of those two commands exits non-zero, or the\
+    \ literal line 'release: DRY-RUN COMPLETE' appears on a run whose promote path\
+    \ refuses, or any git tag exists outside the disposable fixture after the selftest."
+  status: complete
+  created_at: '2026-12-11T06:06:03.312711+00:00'
+  completed_at: '2026-12-11T06:07:22.282964+00:00'
