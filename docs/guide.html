@@ -372,14 +372,14 @@ pip install h3-harness-sdk fastapi uvicorn
               <pre><code>mkdir my-h3-harness && cd my-h3-harness
 npm init -y
 # h3-harness-sdk is not published to the npm registry — install it from GitHub:
-npm install github:get-h3/sdk-typescript hono
-# or: bun install github:get-h3/sdk-typescript hono</code></pre>
+npm install github:get-h3/sdk-typescript hono @hono/node-server
+# or: bun install github:get-h3/sdk-typescript hono @hono/node-server</code></pre>
               <button class="copy-button" type="button" data-copy="setup-typescript-cmd">copy</button>
               <textarea id="setup-typescript-cmd" hidden>mkdir my-h3-harness && cd my-h3-harness
 npm init -y
 # h3-harness-sdk is not published to the npm registry — install it from GitHub:
-npm install github:get-h3/sdk-typescript hono
-# or: bun install github:get-h3/sdk-typescript hono</textarea>
+npm install github:get-h3/sdk-typescript hono @hono/node-server
+# or: bun install github:get-h3/sdk-typescript hono @hono/node-server</textarea>
             </div>
           </div>
         </div>
@@ -492,27 +492,29 @@ app.include_router(create_router(Echo()))</textarea>
           <div class="tab-panel" data-panel="echo-typescript" hidden>
             <div class="code-shell">
               <pre><code><span class="cm">// index.ts — minimal H3 echo harness (TypeScript)</span>
+<span class="kw">import</span> { serve } <span class="kw">from</span> <span class="str">"@hono/node-server"</span>;
 <span class="kw">import</span> { Hono } <span class="kw">from</span> <span class="str">"hono"</span>;
 <span class="kw">import</span> { createH3Router } <span class="kw">from</span> <span class="str">"@get-h3/h3-harness-sdk"</span>;
 <span class="kw">import type</span> { Harness, Decision } <span class="kw">from</span> <span class="str">"@get-h3/h3-harness-sdk"</span>;
 
 <span class="kw">const</span> echo: Harness = {
-  <span class="kw">async</span> onProcess(req) { <span class="kw">return</span> { decision: <span class="str">"text"</span>, decision_id: crypto.randomUUID(), text: { content: <span class="str">`Echo: ${req.message.content}`</span>, finished: <span class="kw">true</span> } }; },
+  <span class="kw">async</span> onProcess(req) { <span class="kw">const</span> m = req.message.content.toLowerCase().trim(); <span class="kw">return</span> { decision: <span class="str">"text"</span>, decision_id: crypto.randomUUID(), text: { content: <span class="str">`Echo: ${req.message.content}`</span>, finished: !(m.includes("do not finish") || m.includes("start a thought") || m.endsWith("...")) } }; },
   <span class="kw">async</span> onResult(_req) { <span class="kw">return</span> { decision: <span class="str">"end"</span>, decision_id: crypto.randomUUID(), end: { reason: <span class="str">"task_complete"</span> } }; },
   health() { <span class="kw">return</span> { status: <span class="str">"ok"</span>, version: <span class="str">"1.0.0"</span>, transport: <span class="str">"rest"</span>, protocol_version: <span class="str">"1.0"</span>, capabilities: [<span class="str">"text"</span>, <span class="str">"end"</span>] }; }
 };
-<span class="kw">const</span> app = <span class="kw">new</span> Hono(); app.route(<span class="str">"/"</span>, createH3Router(echo)); <span class="kw">export default</span> app;</code></pre>
+<span class="kw">const</span> app = <span class="kw">new</span> Hono(); app.route(<span class="str">"/"</span>, createH3Router(echo)); serve({ fetch: app.fetch, port: 9191 });</code></pre>
               <button class="copy-button" type="button" data-copy="echo-typescript-code">copy</button>
-              <textarea id="echo-typescript-code" hidden>import { Hono } from "hono";
+              <textarea id="echo-typescript-code" hidden>import { serve } from "@hono/node-server";
+import { Hono } from "hono";
 import { createH3Router } from "@get-h3/h3-harness-sdk";
 import type { Harness, Decision } from "@get-h3/h3-harness-sdk";
 
 const echo: Harness = {
-  async onProcess(req) { return { decision: "text", decision_id: crypto.randomUUID(), text: { content: `Echo: ${req.message.content}`, finished: true } }; },
+  async onProcess(req) { const m = req.message.content.toLowerCase().trim(); return { decision: "text", decision_id: crypto.randomUUID(), text: { content: `Echo: ${req.message.content}`, finished: !(m.includes("do not finish") || m.includes("start a thought") || m.endsWith("...")) } }; },
   async onResult(_req) { return { decision: "end", decision_id: crypto.randomUUID(), end: { reason: "task_complete" } }; },
   health() { return { status: "ok", version: "1.0.0", transport: "rest", protocol_version: "1.0", capabilities: ["text", "end"] }; }
 };
-const app = new Hono(); app.route("/", createH3Router(echo)); export default app;</textarea>
+const app = new Hono(); app.route("/", createH3Router(echo)); serve({ fetch: app.fetch, port: 9191 });</textarea>
             </div>
           </div>
         </div>

@@ -687,51 +687,15 @@ func main() {
             </div>
 
             <div class="api-block">
-              <h4>Example — Echo Harness</h4>
+              <h4>Example — Battery-tested Echo Harness</h4>
+              <p>The SDK's complete echo example is proven against the 48-test H3 battery. Use that battery as the acceptance test for your own hand-written harness; a minimal BaseHarness with only on_process and on_result is not battery-clean (history, partial turns, and session bookkeeping are required).</p>
               <div class="code-shell">
-                <pre><code><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
-<span class="kw">from</span> h3_harness <span class="kw">import</span> BaseHarness, Decision, DecisionType, End, TextResponse, create_router
-
-
-<span class="kw">class</span> <span class="type">Echo</span>(BaseHarness):
-    <span class="kw">async def</span> <span class="fn">on_process</span>(self, req):
-        <span class="kw">return</span> Decision(
-            decision=DecisionType.TEXT,
-            text=TextResponse(content=f<span class="str">"Echo: {req.message.content}"</span>, finished=<span class="kw">True</span>),
-        )
-
-    <span class="kw">async def</span> <span class="fn">on_result</span>(self, req):
-        <span class="kw">return</span> Decision(
-            decision=DecisionType.END,
-            end=End(reason=<span class="str">"task_complete"</span>),
-        )
-
-
-app = FastAPI()
-app.include_router(create_router(Echo()))</code></pre>
+                <pre><code><span class="kw">from</span> h3_harness.examples.echo <span class="kw">import</span> app</code></pre>
                 <button class="copy-button" type="button" data-copy="python-full" aria-label="Copy Python example">copy</button>
-                <textarea id="python-full" hidden>from fastapi import FastAPI
-from h3_harness import BaseHarness, Decision, DecisionType, End, TextResponse, create_router
-
-
-class Echo(BaseHarness):
-    async def on_process(self, req):
-        return Decision(
-            decision=DecisionType.TEXT,
-            text=TextResponse(content=f"Echo: {req.message.content}", finished=True),
-        )
-
-    async def on_result(self, req):
-        return Decision(
-            decision=DecisionType.END,
-            end=End(reason="task_complete"),
-        )
-
-
-app = FastAPI()
-app.include_router(create_router(Echo()))</textarea>
+                <textarea id="python-full" hidden>from h3_harness.examples.echo import app</textarea>
               </div>
-              <div class="run-row"><span>Run:</span><code>hermes-h3 scaffold --lang py &amp;&amp; cd h3-harness-py &amp;&amp; python3 -m venv .venv &amp;&amp; source .venv/bin/activate &amp;&amp; pip install -e . &amp;&amp; python main.py  # listens on :9191</code></div>
+              <div class="run-row"><span>Run:</span><code>pip install h3-harness-sdk &amp;&amp; uvicorn harness:app --port 9191</code></div>
+              <div class="run-row"><span>Scaffold alternative:</span><code>hermes-h3 scaffold --lang py &amp;&amp; cd h3-harness-py &amp;&amp; python3 -m venv .venv &amp;&amp; source .venv/bin/activate &amp;&amp; pip install -e . &amp;&amp; python main.py  # listens on :9191</code></div>
             </div>
 
             <div class="pkg-grid">
@@ -808,17 +772,20 @@ app.include_router(create_router(Echo()))</textarea>
             <div class="api-block">
               <h4>Example — Echo Harness</h4>
               <div class="code-shell">
-                <pre><code><span class="kw">import</span> { Hono } <span class="kw">from</span> <span class="str">"hono"</span>;
+                <pre><code><span class="kw">import</span> { serve } <span class="kw">from</span> <span class="str">"@hono/node-server"</span>;
+<span class="kw">import</span> { Hono } <span class="kw">from</span> <span class="str">"hono"</span>;
 <span class="kw">import</span> { createH3Router } <span class="kw">from</span> <span class="str">"@get-h3/h3-harness-sdk"</span>;
 <span class="kw">import type</span> { Harness, Decision, ProcessRequest } <span class="kw">from</span> <span class="str">"@get-h3/h3-harness-sdk"</span>;
 
 
 <span class="kw">const</span> echo: Harness = {
   <span class="kw">async</span> <span class="fn">onProcess</span>(req: ProcessRequest): Promise&lt;Decision&gt; {
+    <span class="kw">const</span> message = req.message.content.toLowerCase().trim();
+    <span class="kw">const</span> partial = message.includes(<span class="str">"do not finish"</span>) || message.includes(<span class="str">"start a thought"</span>) || message.endsWith(<span class="str">"..."</span>);
     <span class="kw">return</span> {
       decision: <span class="str">"text"</span>,
       decision_id: crypto.randomUUID(),
-      text: { content: <span class="str">`Echo: ${req.message.content}`</span>, finished: <span class="kw">true</span> },
+      text: { content: <span class="str">`Echo: ${req.message.content}`</span>, finished: !partial },
     };
   },
 
@@ -844,19 +811,22 @@ app.include_router(create_router(Echo()))</textarea>
 
 <span class="kw">const</span> app = <span class="kw">new</span> Hono();
 app.route(<span class="str">"/"</span>, createH3Router(echo));
-<span class="kw">export default</span> app;</code></pre>
+serve({ fetch: app.fetch, port: 9191 });</code></pre>
                 <button class="copy-button" type="button" data-copy="typescript-full" aria-label="Copy TypeScript example">copy</button>
-                <textarea id="typescript-full" hidden>import { Hono } from "hono";
+                <textarea id="typescript-full" hidden>import { serve } from "@hono/node-server";
+import { Hono } from "hono";
 import { createH3Router } from "@get-h3/h3-harness-sdk";
 import type { Harness, Decision, ProcessRequest } from "@get-h3/h3-harness-sdk";
 
 
 const echo: Harness = {
   async onProcess(req: ProcessRequest): Promise<Decision> {
+    const message = req.message.content.toLowerCase().trim();
+    const partial = message.includes("do not finish") || message.includes("start a thought") || message.endsWith("...");
     return {
       decision: "text",
       decision_id: crypto.randomUUID(),
-      text: { content: `Echo: ${req.message.content}`, finished: true },
+      text: { content: `Echo: ${req.message.content}`, finished: !partial },
     };
   },
 
@@ -882,9 +852,9 @@ const echo: Harness = {
 
 const app = new Hono();
 app.route("/", createH3Router(echo));
-export default app;</textarea>
+serve({ fetch: app.fetch, port: 9191 });</textarea>
               </div>
-              <div class="run-row"><span>Run:</span><code>npm install github:get-h3/sdk-typescript hono &amp;&amp; npx tsx harness.ts</code></div>
+              <div class="run-row"><span>Run:</span><code>npm install github:get-h3/sdk-typescript hono @hono/node-server &amp;&amp; npx tsx harness.ts</code></div>
             </div>
 
             <div class="pkg-grid">

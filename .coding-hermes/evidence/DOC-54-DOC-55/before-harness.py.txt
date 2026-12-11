@@ -1,0 +1,20 @@
+from fastapi import FastAPI
+from h3_harness import BaseHarness, Decision, DecisionType, End, TextResponse, create_router
+
+
+class Echo(BaseHarness):
+    async def on_process(self, req):
+        return Decision(
+            decision=DecisionType.TEXT,
+            text=TextResponse(content=f"Echo: {req.message.content}", finished=True),
+        )
+
+    async def on_result(self, req):
+        return Decision(
+            decision=DecisionType.END,
+            end=End(reason="task_complete"),
+        )
+
+
+app = FastAPI()
+app.include_router(create_router(Echo()))
