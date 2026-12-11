@@ -13,7 +13,10 @@
       "model": "morph-kimik31",
       "provider": "morph",
       "brief": "/tmp/h3-foreman-2026-12-11-06-22-45-DOC-52-brief.txt",
-      "status": "dispatched"
+      "status": "merged",
+      "commit_sha": "7558c0845154732fbfa8296224a23e73acd17e10",
+      "judge": "pass (verdicts degraded/tier1-only, disclosed)",
+      "merge": "merged at 7558c08 via closeout 5945c76"
     },
     {
       "task_id": "DOC-56",
@@ -22,9 +25,19 @@
       "model": "morph-kimik31",
       "provider": "morph",
       "brief": "/tmp/h3-foreman-2026-12-11-06-22-45-DOC-56-brief.txt",
-      "status": "dispatched"
+      "status": "merged",
+      "commit_sha": "7558c0845154732fbfa8296224a23e73acd17e10",
+      "judge": "pass (verdicts degraded/tier1-only, disclosed)",
+      "merge": "merged at 7558c08 via closeout 5945c76"
     }
   ],
-  "merge_order": ["DOC-52", "DOC-56"],
-  "notes": "DOC-51/DOC-53 excluded: both edit docs/traceability-doctrine.md, not mutually independent. Serial merge with per-merge gates (make verify)."
+  "merge_order": [
+    "DOC-52",
+    "DOC-56"
+  ],
+  "notes": "DOC-51/DOC-53 excluded: both edit docs/traceability-doctrine.md, not mutually independent. Serial merge with per-merge gates (make verify).",
+  "finished_at": "2026-12-11T07:17:35Z",
+  "recovery_status": "recovered",
+  "closed_by": "h3-foreman-2026-12-11-07-13-57",
+  "recovery_note": "Verified on disk: board rows DOC-52/DOC-56 complete at 7558c08 on origin/main (closeout 5945c76, marker bind 5ee2d09); verdicts .gitreins/history/2026-12-11/{a071f57d,c89901c0,9970baf3,b78d1029,38511169,2f709744}; worktrees and branches wt/DOC-52,wt/DOC-56 removed; local==origin/main parity 0/0. Prior tick landed all product work but died before stamping the manifest."
 }
