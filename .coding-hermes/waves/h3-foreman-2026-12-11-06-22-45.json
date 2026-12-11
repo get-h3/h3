@@ -1,0 +1,30 @@
+{
+  "tick_id": "h3-foreman-2026-12-11-06-22-45",
+  "created_utc": "2026-12-11T11:35:00Z",
+  "project": "h3",
+  "workdir": "/home/kara/get-h3/h3",
+  "base_sha": "ba6287f",
+  "wave_budget": 12,
+  "workers": [
+    {
+      "task_id": "DOC-52",
+      "worktree": "/home/kara/worktrees/h3-DOC-52",
+      "branch": "wt/DOC-52",
+      "model": "morph-kimik31",
+      "provider": "morph",
+      "brief": "/tmp/h3-foreman-2026-12-11-06-22-45-DOC-52-brief.txt",
+      "status": "dispatched"
+    },
+    {
+      "task_id": "DOC-56",
+      "worktree": "/home/kara/worktrees/h3-DOC-56",
+      "branch": "wt/DOC-56",
+      "model": "morph-kimik31",
+      "provider": "morph",
+      "brief": "/tmp/h3-foreman-2026-12-11-06-22-45-DOC-56-brief.txt",
+      "status": "dispatched"
+    }
+  ],
+  "merge_order": ["DOC-52", "DOC-56"],
+  "notes": "DOC-51/DOC-53 excluded: both edit docs/traceability-doctrine.md, not mutually independent. Serial merge with per-merge gates (make verify)."
+}
