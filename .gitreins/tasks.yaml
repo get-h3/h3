@@ -1345,3 +1345,18 @@ tasks:
   status: complete
   created_at: '2026-12-11T06:06:03.312711+00:00'
   completed_at: '2026-12-11T06:07:22.282964+00:00'
+- id: QA-H3-032
+  title: 'QA-H3-032: name the Python venv prerequisite for make verify-roundtrip in
+    CONTRIBUTING.md and README.md'
+  criteria:
+  - 'PROOF: cd /home/kara/get-h3/h3 && grep -n uv CONTRIBUTING.md README.md returns
+    hits inside the verify-roundtrip prerequisite prose of BOTH files, and that prose
+    names the Python-side provisioner integration/roundtrip/roundtrip.sh actually
+    invokes at lines 438-440 (uv venv, with the python3 -m venv fallback needing python3-venv/ensurepip),
+    so a fresh-clone operator can install the missing prerequisite before the gate
+    instead of hitting bare ''uv: command not found'' plus an ensurepip traceback;
+    FAILIF: grep still returns no uv/python3-venv mention in the prerequisite paragraphs
+    of either file while roundtrip.sh still runs the uv-then-venv bootstrap.'
+  status: complete
+  created_at: '2026-12-11T06:12:45.932224+00:00'
+  completed_at: '2026-12-11T06:18:30.257047+00:00'
