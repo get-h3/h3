@@ -1395,3 +1395,22 @@ tasks:
   status: complete
   created_at: '2026-12-11T07:19:28.130920+00:00'
   completed_at: '2026-12-11T07:25:40.895684+00:00'
+- id: DOC-53
+  title: "Make traceability-doctrine \xA74 accurate: board/events DO carry host paths;\
+    \ de-absolute the example marker"
+  criteria:
+  - 'Arm (a) ACCURATE: docs/traceability-doctrine.md section 4 replaces the false
+    sentence ''the board and events name rows, commits, run ids and workflow names
+    only'' with the measured reality (board and events are git-tracked and DO carry
+    operator paths inside row and event text - cite the live census numbers and command
+    - while credentials and .gitreins/history run dirs are genuinely withheld); the
+    example ch:trace marker in the page uses a repo-relative prompt= path instead
+    of an absolute /home/ path; make verify-docs exits 0. PROOF: grep the page for
+    the old sentence returns nothing; grep -n ''/home/kara'' docs/traceability-doctrine.md
+    returns no prompt= absolute path; census script runs and its counts are quoted
+    in the commit or row note. FAILIF: the old sentence remains anywhere in the page,
+    or any example marker in the page carries an absolute /home/ path, or make verify-docs
+    fails.'
+  status: complete
+  created_at: '2026-12-11T07:40:24.136576+00:00'
+  completed_at: '2026-12-11T07:47:02.483571+00:00'
