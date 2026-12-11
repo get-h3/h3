@@ -1312,3 +1312,22 @@ tasks:
   status: complete
   created_at: '2026-12-11T04:34:32.815755+00:00'
   completed_at: '2026-12-11T04:36:59.123885+00:00'
+- id: QA-H3-PERF-2
+  title: "h3 QA battery launch verification after disk unblock \u2014 coverage restored,\
+    \ perf-cell arm recorded as unsatisfiable premise"
+  criteria:
+  - 'PROOF: at the tick''s published HEAD the committed evidence artifact .coding-hermes/evidence/h3-foreman-2026-12-11-04-48-18/tick-receipt.md
+    and qa-h3-perf-2-evidence.jsonl exist in the tree, and the receipt states: bunker-mvp
+    disk precondition 108.1 GiB available PASS, launch rc=0, collect --evidence rc=0
+    COLLECTED with no RUNNING, PREFLIGHT FAIL count 0, 29 rows graded 15 OK / 3 FAIL
+    / 3 UNVERIFIED, destroy-verify FAIL remediated by a manual bunker destroy rc=0,
+    and the acceptance''s h3-perf-cell arm named as unsatisfiable because no perf
+    cell family exists in the harness (grep -n perf on bunker-qa.sh returns nothing).
+    FAILIF: the evidence directory or either file is absent from the graded tree,
+    the receipt contradicts the raw JSONL status census, or the receipt claims the
+    perf-cell arm was satisfied. The board row QA-H3-PERF-2 intentionally remains
+    pending: its unsatisfiable acceptance arm is recorded in the row foreman_note
+    as an owner re-scope request, and the tick''s verification of the original disk-blocked
+    launch defect is complete.'
+  status: in_progress
+  created_at: '2026-12-11T05:18:57.270284+00:00'
