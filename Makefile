@@ -246,20 +246,19 @@
 #                       nothing (no tag, no push, no CHANGELOG write, no gh
 #                       call). The cut itself needs the explicit opt-in:
 #                           bash scripts/release.sh --execute
-#                       which promotes the changelog, tags the verified commit
-#                       (`git tag -a`), pushes ONLY the tag, and creates +
-#                       verifies the GitHub Release object (`gh release
-#                       create` / `gh release view` — a tag alone is not a
-#                       Release, RELEASE-H3-002). It is deliberately NOT part
-#                       of `make verify`: promoting the changelog writes into
-#                       the repo, so it must never run in the gate.
+#                       A default --execute promotes the changelog and stops
+#                       before tagging; review and push main, then run with
+#                       --execute --no-changelog to verify exact-SHA CI, push
+#                       only the tag, and create/verify the Release object.
+#                       The offline regression selftest is part of make verify;
+#                       it creates tags only inside disposable local fixtures.
 #
 # CI runs the round-trip only through .github/workflows/roundtrip.yml, which is
 # path-filtered to integration/roundtrip/** — so a docs-only push gets green CI
 # that never executed code. That filter is a deliberate design, not an accident;
 # the naming above is what makes the difference visible. See CONTRIBUTING.md.
 
-.PHONY: verify verify-prereqs verify-prereqs-early verify-docs verify-specs verify-count verify-tags verify-json-fences verify-qa-target verify-qa-target-selftest verify-tick-chain verify-tick-chain-selftest verify-tree-census-selftest verify-verdict-census verify-verdict-census-selftest verify-board-header verify-board-header-selftest verify-board-close-hook-selftest verify-board-sync-selftest board-close verify-commit-msg verify-roundtrip verify-roundtrip-selftest verify-all release
+.PHONY: verify verify-prereqs verify-prereqs-early verify-docs verify-specs verify-count verify-tags verify-json-fences verify-qa-target verify-qa-target-selftest verify-tick-chain verify-tick-chain-selftest verify-tree-census-selftest verify-verdict-census verify-verdict-census-selftest verify-board-header verify-board-header-selftest verify-board-close-hook-selftest verify-board-sync-selftest board-close verify-commit-msg verify-roundtrip verify-roundtrip-selftest verify-release-changelog-promote-selftest verify-all release
 
 # PERF-1: make verify — bounded parallel prerequisites.
 #
@@ -362,9 +361,10 @@
 VERIFY_JOBS ?= 8
 
 verify:
+	@$(MAKE) --no-print-directory verify-release-changelog-promote-selftest
 	@MAKE='$(MAKE)' VERIFY_JOBS='$(VERIFY_JOBS)' sh scripts/verify-telemetry.sh --run
 	@echo "make verify: ALL PASS — umbrella repo is self-consistent"
-	@echo "make verify: SCOPE — docs + repo-consistency checks only (no code executed; both DuckBrain checks are read-only and report UNVERIFIED when their substrate is absent — jq/curl/token-file/board for the tick-chain guard, python3/token env/board for the independent tree-census walker); code-level verification is 'make verify-roundtrip' (CI: roundtrip.yml). VERDICT CENSUS (DF-H3-41/DF-H3-46): the DuckBrain guards are honest ALONE (absent substrate = UNVERIFIED lines, exit 0), but the composite used to end with ALL PASS regardless, so scripts/release.sh step 2 (exit code + this literal ALL PASS line) passed releases over a substrate nobody checked — measured on a real fresh machine as 6 UNVERIFIED lines + ALL PASS rc=0. The LAST prerequisite, verify-verdict-census (scripts/check-verdict-census.sh), re-derives both guards' UNVERIFIED conditions read-only and is what makes ALL PASS honest: it prints the census line 'N verified / M unverified (guard: <names>)', and ALL PASS only ever follows a clean census — M > 0 fails 'make verify' with an explicit FAIL line naming the guards whenever a DuckBrain token dir exists, and (DF-H3-48) degrades to the same disclosed token-less SKIP the composite takes when none does (single quotes here, not backticks: a backtick inside this double-quoted recipe would command-substitute and recursively re-invoke make verify — QA'd in tick-524), and only H3_ALLOW_UNVERIFIED=1 accepts the degraded run explicitly ('PASS (local degrade: M UNVERIFIED accepted via H3_ALLOW_UNVERIFIED)'), the same absent-substrate vocabulary the guards themselves use. The census mirrors the guards' degrade predicates (token/jq/curl/python3/board/args) and does not re-fetch the tree, so a reachable-but-truncated or unparseable DuckBrain answer remains the guards' own runtime UNVERIFIED output. Negative proof: make verify-verdict-census-selftest."
+	@echo "make verify: SCOPE — docs + repo-consistency checks and offline release-driver fixture selftest (no SDK code executed; both DuckBrain checks are read-only and report UNVERIFIED when their substrate is absent — jq/curl/token-file/board for the tick-chain guard, python3/token env/board for the independent tree-census walker); code-level verification is 'make verify-roundtrip' (CI: roundtrip.yml). VERDICT CENSUS (DF-H3-41/DF-H3-46): the DuckBrain guards are honest ALONE (absent substrate = UNVERIFIED lines, exit 0), but the composite used to end with ALL PASS regardless, so scripts/release.sh step 2 (exit code + this literal ALL PASS line) passed releases over a substrate nobody checked — measured on a real fresh machine as 6 UNVERIFIED lines + ALL PASS rc=0. The LAST prerequisite, verify-verdict-census (scripts/check-verdict-census.sh), re-derives both guards' UNVERIFIED conditions read-only and is what makes ALL PASS honest: it prints the census line 'N verified / M unverified (guard: <names>)', and ALL PASS only ever follows a clean census — M > 0 fails 'make verify' with an explicit FAIL line naming the guards whenever a DuckBrain token dir exists, and (DF-H3-48) degrades to the same disclosed token-less SKIP the composite takes when none does (single quotes here, not backticks: a backtick inside this double-quoted recipe would command-substitute and recursively re-invoke make verify — QA'd in tick-524), and only H3_ALLOW_UNVERIFIED=1 accepts the degraded run explicitly ('PASS (local degrade: M UNVERIFIED accepted via H3_ALLOW_UNVERIFIED)'), the same absent-substrate vocabulary the guards themselves use. The census mirrors the guards' degrade predicates (token/jq/curl/python3/board/args) and does not re-fetch the tree, so a reachable-but-truncated or unparseable DuckBrain answer remains the guards' own runtime UNVERIFIED output. Negative proof: make verify-verdict-census-selftest."
 
 # The fan-out target. Prerequisite ORDER (left-to-right) is the honest-census
 # contract made explicit: the 8 plain guards first, then the census, which
@@ -374,6 +374,10 @@ verify:
 verify-prereqs: verify-prereqs-early verify-verdict-census
 
 verify-prereqs-early: verify-docs verify-specs verify-count verify-tags verify-json-fences verify-qa-target verify-tick-chain verify-board-header verify-commit-msg
+
+verify-release-changelog-promote-selftest:
+	@echo "make verify: release changelog and exact-SHA CI offline selftest (RELEASE-H3-015)"
+	@bash scripts/release-changelog-promote-selftest.sh
 
 verify-docs:
 	@echo "make verify: docs-link check"

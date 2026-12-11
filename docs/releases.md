@@ -61,6 +61,7 @@ pass):
 | `verify-tags` | the `## Tags` table in this file names exactly the tag set git reports — `git ls-remote --tags origin`, degrading to `git tag -l` when origin is unreachable (the verdict then reads `PASS (local degrade)`); a pushed tag missing from the table, or a table row naming a tag git does not have, fails. Negative proof: `sh scripts/check-tags-table.sh --selftest` | that a listed Release object exists (RELEASE-H3-002 is checked by the driver, not here) |
 | `verify-json-fences` | every JSON fenced block in the tracked markdown parses, and an abbreviated payload says so on the failing line | that payloads are semantically correct |
 | `verify-qa-target` | the QA target is a real checkout of THIS repo — zero cells is UNVERIFIED, never a pass | that QA cells exist or passed |
+| `verify-release-changelog-promote-selftest` | runs the release driver against disposable local clones and a stubbed `gh`; checks candidate and conventional promotion, exact-SHA CI, and mismatch refusal | real hosted CI, publication, or release authorization |
 | `verify-commit-msg` | the HEAD commit message carries no workflow-skip directive | that earlier commits are clean |
 
 **DuckBrain verification** (read-only over HTTP; UNVERIFIED when their substrate
@@ -78,7 +79,7 @@ is absent — never silent green):
 |--------|----------|
 | `verify-prereqs-early` | the seven docs/repo guards above + `verify-tick-chain` + `verify-board-header` (the early group) |
 | `verify-prereqs` | `verify-prereqs-early` + `verify-verdict-census` — always last inside `verify` |
-| `verify` | `verify-prereqs` + the ALL PASS / SCOPE lines. Docs/repo-consistency ONLY: it does **not** execute SDK code (the one exception is the DuckBrain pair above, read-only over HTTP). Code-level verification is `make verify-roundtrip` (CI: `.github/workflows/roundtrip.yml`, which runs both the explicit-sibling job and a fresh-clone job) |
+| `verify` | offline `verify-release-changelog-promote-selftest`, then `verify-prereqs` + the ALL PASS / SCOPE lines. It does **not** execute SDK code. Code-level verification is `make verify-roundtrip` (CI: `.github/workflows/roundtrip.yml`, which runs both the explicit-sibling job and a fresh-clone job) |
 | `verify-all` | `verify` + `verify-roundtrip` — the complete surface: docs/repo checks, DuckBrain verification, and cross-language code execution |
 | `verify-verdict-census` (standalone) | the census reruns on demand; inside `verify` it is the last prerequisite, waiting on the early group |
 
@@ -178,13 +179,13 @@ unfinished in the same way a tag without a Release object is unfinished.
 per-job/per-step green, and `bash scripts/release.sh --verify-ci` does exactly
 that dispatch-and-cite **without** performing a cut.
 
-One consequence worth knowing before you cut: when the driver's own promote step
-writes the changelog commit, the tag names a commit one step AFTER the dispatched
-sha — a commit that is not on `origin` and therefore cannot be dispatched
-(`workflow_dispatch` runs on a branch head). The driver prints that relationship
-and the measured delta at tag time, and the cited ids cover the tag's parent. To
-cite CI on the exact tagged sha, push the `[X.Y.Z]` section first and cut with
-`--no-changelog`.
+One consequence worth knowing before you cut: promotion creates a new commit.
+The driver never pushes `main`, so default `--execute` prepares and verifies
+that commit, then stops with a non-zero status before any dispatch or tag. Review
+and push the commit, then use `--execute --no-changelog --tag vX.Y.Z`: the driver
+dispatches both workflows on that exact `origin/main` SHA, checks the read-back
+run SHA and each job and step, and explicitly tags that same SHA. A mismatch
+fails before tag creation; earlier CI on the parent is not evidence for the tag.
 
 ## Cutting the next release
 
@@ -194,9 +195,12 @@ A tag on its own is not a release (RELEASE-H3-002).
 **The driver (preferred).** `scripts/release.sh`, exposed as `make release`:
 
 ```bash
-make release                        # dry-run: prints the plan, mutates nothing
+make release                        # dry-run: reports preparation needed, no mutation
 bash scripts/release.sh --verify-ci # dispatch + cite CI green on HEAD, then exit
-bash scripts/release.sh --execute   # performs the cut
+bash scripts/release.sh --execute --tag vX.Y.Z # prepare changelog commit; stops before tagging
+# Review the commit and push main through the normal authorized workflow.
+bash scripts/release.sh --dry-run --no-changelog --tag vX.Y.Z
+bash scripts/release.sh --execute --no-changelog --tag vX.Y.Z # exact-SHA CI and cut
 ```
 
 The dry-run is the default deliberately — it runs `make verify`, derives the
@@ -204,20 +208,34 @@ next version from the conventional commits since the last tag (`feat` → MINOR,
 breaking → MAJOR, otherwise PATCH), proves the tag is unused locally and at
 origin, and prints every step a cut would take (at step 3: exactly which
 workflows it would dispatch, on which sha, and whether that sha is dispatchable
-at all). `--execute` is the opt-in that performs the cut, and it works through
-the numbered procedure below including the Release object, verifying that object
-before it reports success; it also establishes CI green on the commit being cut
-and aborts — before creating anything — on anything that is not per-job and
-per-step green. `--verify-ci` performs ONLY that dispatch-and-cite, prints the
-run ids and exits, without a cut. `--no-changelog` skips step 3 when the new
-section was written by hand; `--tag vX.Y.Z` overrides the proposed version.
+at all). With promotion selected, a dry-run validates the heading and entries but
+refuses to print cut-ready PASS because the future commit is not yet on main.
+Default `--execute` promotes and commits the section, verifies it, then stops
+without tagging; it does not push main. Once the operator has reviewed and pushed
+that commit, `--execute --no-changelog` dispatches and verifies CI on its exact
+SHA before tagging, pushes only the tag, and creates and verifies the Release
+object. `--verify-ci` performs ONLY dispatch-and-cite, without a cut.
+`--tag vX.Y.Z` overrides the proposed version; select it only after the release
+decision is authorized.
+
+The promotion accepts either `## [Unreleased]` or a candidate heading such as
+`## [Unreleased — v0.3.1 candidate] — 2026-11-24`. It transfers the section's
+entries into the chosen `[X.Y.Z]` section and reopens `[Unreleased]` as empty;
+it does not change the candidate heading in the source until the operator runs
+`--execute`. An absent, duplicate, unsupported or empty section is refused in
+both dry-run and execute. `--no-changelog` instead requires an existing
+substantive `[X.Y.Z]` section.
 
 **By hand.** The same procedure, in order — it is not finished at step 5:
 
-1. `make verify` is green at the commit you intend to tag.
-2. Establish and record **CI green on that commit** — dispatch both workflows and
-   read them back per-job. `bash scripts/release.sh --verify-ci` does both and
-   prints the ids:
+1. Update `CHANGELOG.md`: promote the `[Unreleased]` substance into a new
+   `[X.Y.Z]` section **and RE-OPEN an empty `[Unreleased]` section above it**.
+   The rule: `[Unreleased]` is always present, and after a cut it is empty again
+   ("Nothing yet."). Commit that edit, review and push it to `main` before CI.
+2. Run `make verify` on that exact commit.
+3. Establish and record **CI green on that same commit** — dispatch both
+   workflows and read them back per-job. `bash scripts/release.sh --verify-ci`
+   does both and prints the ids:
 
    ```bash
    bash scripts/release.sh --verify-ci
@@ -227,12 +245,6 @@ section was written by hand; `--tag vX.Y.Z` overrides the proposed version.
    is not a red (Trap 1); a run-level `success` is not the evidence either
    (Trap 2) — every job and every step must be `success`. The two run ids are
    recorded with the tag at step 7.
-3. Update `CHANGELOG.md`: promote the `[Unreleased]` substance into a new
-   `[X.Y.Z]` section **and RE-OPEN an empty `[Unreleased]` section above it**.
-   The rule: `[Unreleased]` is always present, and after a cut it is empty again
-   ("Nothing yet.") — never renamed into the release, never carried forward
-   un-promoted. Commit that edit before tagging, so the tag names the released
-   text.
 4. `git tag -a vX.Y.Z -m "…"` on that commit (annotated, on `main`).
 5. `git push origin vX.Y.Z` — the tag only, never the branch.
 6. Publish the GitHub Release object — the tag alone is NOT one (RELEASE-H3-002:

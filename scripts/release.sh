@@ -62,18 +62,15 @@
 #   1. refuse on a dirty work tree (--execute)
 #   2. `make verify` — stop on non-zero, and assert the gate printed its own
 #      `make verify: ALL PASS` line rather than trusting the exit code alone
-#   3. establish CI green on the commit the tag will name (--execute; see
-#      "CI ON HEAD" below) — dispatch both workflows, assert per-job/per-step,
-#      print the cited run ids. Any non-success aborts before anything mutates.
-#      In dry-run this step only PRINTS the dispatch plan: the dry-run never
-#      dispatches.
+#   3. identify HEAD; defer CI until the final tag target is known
 #   4. compute the next version + its evidence: previous tag, commit count
 #      since it, feat commits, breaking commits -> MAJOR / MINOR / PATCH
 #   5. assert the proposed tag exists neither locally nor at origin
-#   6. promote `[Unreleased]` into `[X.Y.Z]` and re-open an empty `[Unreleased]`
-#      (--execute only), commit it, then re-run `make verify` so the commit the
-#      tag lands on is a commit this driver has seen the gate pass on
-#   7. `git tag -a` on that commit
+#   6. validate the selected changelog section. Default --execute promotes and
+#      commits it, re-runs make verify, then stops without tagging: an operator
+#      must review/push main and re-run with --no-changelog.
+#   7. dispatch both workflows on the exact HEAD to be tagged, assert per-job
+#      and per-step success, then create the annotated tag explicitly on that SHA
 #   8. `git push origin refs/tags/vX.Y.Z` — the tag only, never the branch
 #   9. `gh release create` + `gh release view` (must exit 0)
 #  10. print the rollback path (the previous tag)
@@ -100,11 +97,9 @@
 #       is printed the moment the run appears, BEFORE the wait starts, and a
 #       timeout points at `gh run view <id>`. CI_DISCOVER_POLLS and
 #       CI_RUN_LIST_LIMIT tune discovery and read-back.
-#   Step 3 cites the sha the cut is based on. When the promote step (6) writes
-#   a CHANGELOG commit, the tag names THAT commit, which is not on origin and
-#   therefore cannot be dispatched; step 6 re-runs `make verify` on it and
-#   prints the delta. To cite CI on the exact tagged sha, push main with the
-#   [X.Y.Z] section already written and cut with `--no-changelog`.
+#   Promotion creates a new commit the driver never pushes. It therefore stops
+#   before CI/tagging; review and push that commit, then use --no-changelog to
+#   dispatch and verify CI on precisely the commit the tag will name.
 #
 # Zero dependencies beyond bash, git, make and coreutils. `gh` is required only
 # by the execute and --verify-ci paths, and its absence is caught in the
@@ -129,11 +124,12 @@ usage() {
 usage: bash scripts/release.sh [--dry-run] [--execute|--apply] [--verify-ci]
                                [--no-changelog] [--tag vX.Y.Z] [--help]
 
-  (default)              dry-run: print the plan, mutate nothing (exit 0)
+  (default)              dry-run: print the plan, mutate nothing (refuses if
+                         preparation or a cut precondition is still needed)
   --dry-run              the same, stated explicitly
-  --execute, --apply     perform the cut (CI green on the commit, changelog
-                         promote, annotated tag, tag-only push, GitHub Release
-                         object + verification)
+  --execute, --apply     promote and commit the changelog, then stop for review
+                         and a main push; with --no-changelog, dispatch exact-SHA
+                         CI and perform the tag-only push and GitHub Release
   --verify-ci            establish "CI green on HEAD" ONLY: dispatch both
                          workflows on HEAD, wait, assert per-job/per-step
                          success, print the cited run ids, exit. No tag, no
@@ -475,9 +471,7 @@ if [ "$EXECUTE" -eq 0 ]; then
         echo "release: step 3/10 dispatchable — $CI_SHA is origin/main's head, so --execute would dispatch both workflows on it and cite the run ids"
     fi
 else
-    echo "release: step 3/10 establishing CI green on $CI_SHA (dispatch both workflows + per-job/per-step assert; bounded wait)"
-    ci_establish_green_on "$CI_SHA"
-    echo "release: step 3/10 CI is green on $CI_SHA per-job and per-step — cite the run ids above with the tag and record them on the board"
+    echo "release: step 3/10 CI dispatch deferred until the final tag commit is known (after any changelog promotion)"
 fi
 
 # --------------------------------------------------------------------------
@@ -578,7 +572,7 @@ promote_changelog() {   # $1 = file, $2 = section version (X.Y.Z), $3 = date
     tmp=$(mktemp) || return 1
     if ! awk -v ver="$ver" -v day="$day" '
         BEGIN { done = 0 }
-        /^## \[Unreleased\]/ && !done {
+        /^## \[Unreleased( — v[0-9]+\.[0-9]+\.[0-9]+ candidate)?\]/ && !done {
             print "## [Unreleased] — " day
             print ""
             print "Nothing yet."
@@ -615,7 +609,9 @@ extract_section() {   # $1 = section version (X.Y.Z)
     ' "$CHANGELOG_FILE"
 }
 
-UNRELEASED_BODY=$(awk '/^## \[Unreleased\]/ { f=1; next } /^## \[/ { f=0 } f' "$CHANGELOG_FILE") || \
+UNRELEASED_HEADINGS=$(awk '/^## \[Unreleased( — v[0-9]+\.[0-9]+\.[0-9]+ candidate)?\]/ { print }' "$CHANGELOG_FILE")
+UNRELEASED_COUNT=$(printf '%s\n' "$UNRELEASED_HEADINGS" | grep -c . || true)
+UNRELEASED_BODY=$(awk '/^## \[Unreleased( — v[0-9]+\.[0-9]+\.[0-9]+ candidate)?\]/ { f=1; next } /^## / { f=0 } f' "$CHANGELOG_FILE") || \
     fail "could not read the [Unreleased] section of $CHANGELOG_FILE"
 HAS_SUBSTANCE=0
 if printf '%s\n' "$UNRELEASED_BODY" | grep -qvE '^[[:space:]]*$|^Nothing yet\.?$'; then
@@ -623,16 +619,20 @@ if printf '%s\n' "$UNRELEASED_BODY" | grep -qvE '^[[:space:]]*$|^Nothing yet\.?$
 fi
 
 if [ "$PROMOTE" -eq 1 ]; then
-    echo "release: step 6/10 changelog: promote '## [Unreleased]' -> '## [$RELEASE_SECTION] — $TODAY' and re-open an empty '## [Unreleased] — $TODAY' above it"
+    [ "$UNRELEASED_COUNT" -eq 1 ] || fail "$CHANGELOG_FILE has no promotable [Unreleased] heading or has multiple matching headings (found $UNRELEASED_COUNT). Expected exactly one conventional or candidate heading; nothing was tagged, pushed, or changed."
     if [ "$HAS_SUBSTANCE" -eq 0 ]; then
-        echo "release: step 6/10 WARN — $CHANGELOG_FILE's [Unreleased] section has no substance ('Nothing yet.')" >&2
-        if [ "$EXECUTE" -eq 1 ]; then
-            fail "$CHANGELOG_FILE has nothing to promote: promoting '$RELEASE_SECTION' would publish an empty release section. Write the entries first, or pass --no-changelog if the [$RELEASE_SECTION] section already exists by hand. Nothing was mutated."
-        fi
-        echo "release: step 6/10 WARN — a real cut would REFUSE here until [Unreleased] carries entries"
+        fail "$CHANGELOG_FILE has nothing to promote: promoting '$RELEASE_SECTION' would publish an empty release section. Write the entries first, or pass --no-changelog if the [$RELEASE_SECTION] section already exists by hand. Nothing was tagged, pushed, or changed."
     fi
+    if [ -n "$(extract_section "$RELEASE_SECTION")" ]; then
+        fail "$CHANGELOG_FILE already contains [$RELEASE_SECTION]; refusing a duplicate release section. Nothing was tagged, pushed, or changed."
+    fi
+    echo "release: step 6/10 changelog: promote '$UNRELEASED_HEADINGS' -> '## [$RELEASE_SECTION] — $TODAY' and re-open an empty [Unreleased]"
 else
     echo "release: step 6/10 changelog: SKIPPED (--no-changelog) — expecting an existing '## [$RELEASE_SECTION]' section to use as the Release notes"
+    RELEASE_NOTES=$(extract_section "$RELEASE_SECTION") || fail "could not read [$RELEASE_SECTION] in $CHANGELOG_FILE"
+    if ! printf '%s\n' "$RELEASE_NOTES" | sed '1d' | grep -qvE '^[[:space:]]*$|^Nothing yet\.?$'; then
+        fail "$CHANGELOG_FILE has no substantive [$RELEASE_SECTION] release notes. Nothing was tagged, pushed, or changed."
+    fi
 fi
 
 # --------------------------------------------------------------------------
@@ -644,7 +644,14 @@ if [ "$EXECUTE" -eq 0 ]; then
     echo "release: step 9/10 (execute only) would run: gh release create $RELEASE_TAG --title $RELEASE_TAG --notes-file <$CHANGELOG_FILE [$RELEASE_SECTION] section> --repo $REPO_SLUG"
     echo "release: step 9/10 (execute only) would then verify: gh release view $RELEASE_TAG --repo $REPO_SLUG   (must exit 0)"
     echo "release: step 10/10 rollback anchor: the previous tag, $PREV_TAG (a pushed tag is never moved — a mistake is a new tag)"
-    echo "release: CI CITATION (dry-run) — the tagged commit would be the promote commit of step 6, one commit AFTER the step-3 dispatch target $CI_SHA. Push main with the [$RELEASE_SECTION] section written and cut with --no-changelog to cite CI on the exact tagged sha."
+    if [ "$PROMOTE" -eq 1 ]; then
+        fail "promotion requires a new commit that is not yet on origin/main and cannot be CI-verified there. Execute once to prepare the changelog commit, push that commit to main after review, then re-run with --execute --no-changelog --tag $RELEASE_TAG. This dry-run changed nothing."
+    fi
+    [ -z "$DIRTY" ] || fail "work tree is dirty; --execute would refuse. Dry-run changed nothing."
+    [ -n "$REMOTE_MAIN" ] && [ "$REMOTE_MAIN" = "$CI_SHA" ] || \
+        fail "origin/main does not resolve to the intended tag SHA $CI_SHA; --execute would refuse CI dispatch. Dry-run changed nothing."
+    [ "$REMOTE_OK" -eq 1 ] || fail "remote tag absence is unverified; --execute would refuse. Dry-run changed nothing."
+    echo "release: CI CITATION (dry-run) — --execute will dispatch both workflows on the exact commit to be tagged and refuse any SHA mismatch."
     echo "release: DRY-RUN COMPLETE — 0 mutations: no tag created, nothing pushed, $CHANGELOG_FILE byte-identical, no gh call made, no workflow dispatched."
     echo "release: PASS (dry-run) — the plan above is gate-green and coherent; re-run with --execute to perform the cut."
     exit 0
@@ -670,24 +677,22 @@ if [ "$PROMOTE" -eq 1 ]; then
     grep -q '^make verify: ALL PASS' "$VERIFY_LOG" || \
         fail "'make verify' passed the changelog commit without printing 'make verify: ALL PASS' — refusing to tag it."
     echo "release: step 6/10 changelog commit is gate-green"
+    fail "changelog promotion is committed at $(git rev-parse HEAD), but this driver never pushes main and CI cannot dispatch on an unpublished commit. No CI was dispatched, no tag was created or pushed, and no Release was published. Review and push this commit to main, then re-run with --execute --no-changelog --tag $RELEASE_TAG."
 fi
 
-# --- step 3 (cont.): state exactly which commit the CI citation covers -------
-# The citation must never overstate itself: when the promote step created a
-# commit, the tag names a sha the dispatch did NOT run on (it is not on origin,
-# and workflow_dispatch only ever runs on a branch head). Say so, with the
-# measured delta, instead of letting the two run ids imply more than they say.
-TO_TAG_SHA=$(git rev-parse HEAD) || fail "could not resolve HEAD before tagging"
-if [ "$TO_TAG_SHA" = "$CI_SHA" ]; then
-    echo "release: step 3/10 CI citation: the tag names $TO_TAG_SHA — the same sha the step-3 dispatch runs were read on. The cited run ids are this commit's green."
-else
-    CI_DELTA=$(git diff --name-only "$CI_SHA".."$TO_TAG_SHA" | tr '\n' ' ' || true)
-    echo "release: step 3/10 CI citation: the tag names $TO_TAG_SHA, which is the CI-cited $CI_SHA plus the promote commit (changed path(s): ${CI_DELTA:-<none>})."
-    echo "release: step 3/10 CI citation: $TO_TAG_SHA is verified by 'make verify' (step 6) but NOT by a dispatch — workflow_dispatch runs on a branch head only, and this driver never pushes the branch. To cite CI on the exact tagged sha: push main with the [$RELEASE_SECTION] section written and cut with --no-changelog."
-fi
+# Establish CI only after the final tag target is known. The explicit object
+# argument to git tag binds the tag to the same SHA even if HEAD moves later.
+TO_TAG_SHA=$(git rev-parse HEAD) || fail "could not resolve HEAD before CI"
+[ "$TO_TAG_SHA" = "$CI_SHA" ] || \
+    fail "HEAD changed after the initial verification from $CI_SHA to $TO_TAG_SHA; refusing to tag an unverified commit. No CI was dispatched, no tag was created or pushed, and no Release was published."
+echo "release: step 3/10 establishing CI green on exact tag target $TO_TAG_SHA"
+ci_establish_green_on "$TO_TAG_SHA"
+[ "$(git rev-parse HEAD)" = "$TO_TAG_SHA" ] || \
+    fail "HEAD changed during CI; refusing to tag. CI was dispatched; no tag was created or pushed, and no Release was published."
+echo "release: step 3/10 CI citation: tag target $TO_TAG_SHA is the same SHA graded by both cited runs."
 
 # --- step 7: annotated tag ------------------------------------------------
-if ! git tag -a "$RELEASE_TAG" -m "H3 umbrella $RELEASE_TAG — annotated tag on a commit where 'make verify' exits 0 (see $CHANGELOG_FILE and docs/releases.md)."; then
+if ! git tag -a "$RELEASE_TAG" "$TO_TAG_SHA" -m "H3 umbrella $RELEASE_TAG — annotated tag on a commit where 'make verify' exits 0 (see $CHANGELOG_FILE and docs/releases.md)."; then
     fail "'git tag -a $RELEASE_TAG' failed — no tag was created." 
 fi
 TAG_SHA=$(git rev-list -n 1 "$RELEASE_TAG") || fail "created tag $RELEASE_TAG but could not resolve its commit sha"
