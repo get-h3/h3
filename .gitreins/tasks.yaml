@@ -1313,24 +1313,17 @@ tasks:
   created_at: '2026-12-11T04:34:32.815755+00:00'
   completed_at: '2026-12-11T04:36:59.123885+00:00'
 - id: QA-H3-PERF-2
-  title: "h3 QA battery launch verification after disk unblock \u2014 coverage restored,\
-    \ perf-cell arm recorded as unsatisfiable premise"
+  title: 'h3-perf battery launch+collect: every cell graded, zero PREFLIGHT FAIL'
   criteria:
-  - 'PROOF: at the tick''s published HEAD the committed evidence artifact .coding-hermes/evidence/h3-foreman-2026-12-11-04-48-18/tick-receipt.md
-    and qa-h3-perf-2-evidence.jsonl exist in the tree, and the receipt states: bunker-mvp
-    disk precondition 108.1 GiB available PASS, launch rc=0, collect --evidence rc=0
-    COLLECTED with no RUNNING, PREFLIGHT FAIL count 0, 29 rows graded 15 OK / 3 FAIL
-    / 3 UNVERIFIED, destroy-verify FAIL remediated by a manual bunker destroy rc=0,
-    and the acceptance''s h3-perf-cell arm named as unsatisfiable because no perf
-    cell family exists in the harness (grep -n perf on bunker-qa.sh returns nothing).
-    FAILIF: the evidence directory or either file is absent from the graded tree,
-    the receipt contradicts the raw JSONL status census, or the receipt claims the
-    perf-cell arm was satisfied. The board row QA-H3-PERF-2 intentionally remains
-    pending: its unsatisfiable acceptance arm is recorded in the row foreman_note
-    as an owner re-scope request, and the tick''s verification of the original disk-blocked
-    launch defect is complete.'
-  status: in_progress
-  created_at: '2026-12-11T05:18:57.270284+00:00'
+  - 'PROOF: BUNKER_QA_EVIDENCE=/tmp/qa-h3-perf-2-evidence.jsonl bash /home/kara/.hermes/scripts/bunker-qa.sh
+    launch /home/kara/get-h3/h3 exits 0 and a copy of the evidence JSONL committed
+    under .coding-hermes/evidence/h3-foreman-2026-12-11-07-50-33/ contains at least
+    one h3-perf cell row carrying a real PASS or FAIL verdict and grep -c PREFLIGHT
+    FAIL on it prints 0. FAILIF: the evidence copy is missing, has zero graded cell
+    rows, or contains a PREFLIGHT FAIL line.'
+  status: complete
+  created_at: '2026-12-11T07:54:05.946771+00:00'
+  completed_at: '2026-12-11T08:13:24.766190+00:00'
 - id: RELEASE-H3-015
   title: release.sh dry-run passes while the changelog header cannot be promoted
   criteria:
@@ -1414,3 +1407,30 @@ tasks:
   status: complete
   created_at: '2026-12-11T07:40:24.136576+00:00'
   completed_at: '2026-12-11T07:47:02.483571+00:00'
+- id: INT-CI-42
+  title: 'pages.yml deploy rerun 403: cleanup step lacks actions: write'
+  criteria:
+  - 'PROOF: .github/workflows/pages.yml permissions block contains actions: write
+    alongside contents: read, pages: write, id-token: write, the change is committed
+    to main and pushed (git rev-list --count origin/main..HEAD prints 0), and a gh
+    workflow run pages.yml dispatch on the fixed commit concludes success with the
+    deploy job included. FAILIF: the permission line is absent from the committed
+    tree, the push is unverified, or the dispatched workflow run concludes failure.'
+  status: complete
+  created_at: '2026-12-11T07:59:23.706164+00:00'
+  completed_at: '2026-12-11T08:13:04.842605+00:00'
+- id: QA-H3-035
+  title: 'QA collect usage mismatch: citing rows quote the bare collect form which
+    exits 2'
+  criteria:
+  - 'PROOF: the committed evidence files .coding-hermes/evidence/h3-foreman-2026-12-11-07-50-33/qa035-bare.rc
+    and qa035-bare.out show the bare form exiting rc=2 with the usage line, the QA-H3-PERF-2
+    row''s acceptance_criteria on the committed board contains the sanctioned ''collect
+    --evidence'' invocation and no longer presents the bare form as a runnable acceptance
+    command, and the QA-H3-035 foreman_note names the corpus-grep result including
+    the cross-lane QA-PULSE-RELENG-1 flag. FAILIF: evidence files absent from the
+    committed tree, PERF-2 acceptance still quotes the bare form as runnable, or the
+    note is missing.'
+  status: complete
+  created_at: '2026-12-11T08:11:41.917873+00:00'
+  completed_at: '2026-12-11T08:12:37.785282+00:00'
