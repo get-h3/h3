@@ -1360,3 +1360,24 @@ tasks:
   status: complete
   created_at: '2026-12-11T06:12:45.932224+00:00'
   completed_at: '2026-12-11T06:18:30.257047+00:00'
+- id: DOC-52
+  title: Repair 70 unresolvable trace markers (CLASS A commit=, CLASS B /tmp evidence)
+    + trace_marker_census.py guard
+  criteria:
+  - 'PROOF: python3 scripts/trace_marker_census.py exits 0 printing TOTAL 0; grep
+    -c trace_marker_census Makefile >= 1 with the target wired into make verify; make
+    verify exits 0. FAILIF: the census lists any CLASS A or CLASS B row, or Makefile
+    lacks the target.'
+  status: complete
+  created_at: '2026-12-11T06:29:15.722725+00:00'
+  completed_at: '2026-12-11T07:05:34.387988+00:00'
+- id: DOC-56
+  title: Roundtrip CI docs must name both push/PR path-filter patterns
+  criteria:
+  - 'PROOF: every documented push/pull_request path-filter description (README.md,
+    CONTRIBUTING.md, docs/integration.md) names both patterns from .github/workflows/roundtrip.yml:3-13;
+    git diff on the workflow file is empty; make verify exits 0. FAILIF: any site
+    still implies only integration/roundtrip/**.'
+  status: complete
+  created_at: '2026-12-11T06:29:16.381150+00:00'
+  completed_at: '2026-12-11T07:09:16.435894+00:00'
