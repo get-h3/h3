@@ -16,21 +16,53 @@ page.
 | Link | Artifact | Published |
 |------|----------|-----------|
 | Row | `.coding-hermes/board/tasks.jsonl` — one JSON object per task row | yes (git-tracked) |
-| Lifecycle + verdicts | `.coding-hermes/board/events.jsonl` — `task_created` / `task_dispatched` / `task_completed` events per row | yes (git-tracked) |
+| Lifecycle + verdicts | `.coding-hermes/board/events.jsonl` — lifecycle events where recorded, including `task_created`, `task_dispatched` and `task_completed` | yes (git-tracked) |
 | Commits | `git log`; worker commit subjects end `Addresses <row-id>.` | yes |
 | Judge verdict | recorded in the row's `task_completed` event (`judge_runs`, `judge`); raw run dirs under `.gitreins/history/<date>/<run-id>/` are judge-workspace-local and gitignored | verdict text yes, run dirs no |
 | CI | GitHub Actions runs on `get-h3/h3` (`Deploy to GitHub Pages`, `H3 Cross-Language Round-Trip Verification`) | yes |
 
 The board files are the canonical public record: a completed row's `commit_hash`
-names the commit it closed at, and its `task_completed` event carries the judge
-verdict for that commit.
+names the commit it closed at; where a `task_completed` event exists, it may
+carry the judge verdict for that commit. Lifecycle events are not present per row.
+
+On 2026-12-11, from the repository root, the following census measured 779 total
+rows, 756 closed, 70 with a marker in the row, 77 with a marker on either
+surface, 679 with neither, 291 with a completion event, 465 without, and 36
+distinct event types. The explicit `.` selects this clone rather than the
+script's host-local default:
+
+```bash
+python3 .coding-hermes/evidence/h3-docs-2026-12-09-10-23-45/census-markers.py .
+```
+
+```text
+rows total: 779
+closed(complete): 756
+closed WITH a marker in the row record: 70
+closed WITH a marker in the row record OR the closing commit: 77
+closed with NEITHER surface: 679
+closed rows with a task_completed event: 291
+closed rows WITHOUT a task_completed event: 465
+distinct event_type values: 36
+  audit                361
+  task_completed       339
+  task_created         160
+  task_updated         96
+  None                 48
+  tick                 41
+```
 
 ### 1.1 The ch:trace marker
 
-Added 2026-12-06 (row DOC-48). Every closed row also carries a one-line trace
-marker, `ch:trace`, that stitches the four links above into a single greppable
-line. The marker sits in the row's board record and is repeated in the footer
-of the commit that closed it, so one grep resolves the row's whole chain:
+Added 2026-12-06 (row DOC-48). Rows closed from that adoption date onward
+should carry a one-line trace marker, `ch:trace`, in the row's board record and
+repeat it in the closing commit footer, stitching the four links into a single
+greppable line. This is a forward-looking mandate, not a claim that all past
+closures comply; earlier closures mostly do not. The 2026-12-11 census
+(`python3 .coding-hermes/evidence/h3-docs-2026-12-09-10-23-45/census-markers.py .`)
+found 779 rows, 756 closed, 70 marked in the row, 77 marked on either surface,
+679 on neither, 291 with a completion event, 465 without, and 36 event types
+(see the full output above). For a marked row, search its commit history:
 
 ```bash
 git log --format=%B --grep='ch:trace row=DOC-46'   # every commit naming the row
@@ -73,9 +105,13 @@ Three rules of the contract:
    inapplicable field says `none` explicitly instead of being dropped or left
    empty. A claim with no witness writes `witness=none:no-artifact-produced`
    (or a more specific `witness=none:<reason>`).
-3. **One marker per closed row, repeated in the commit footer**, so a single
-   grep — over `git log --format=%B` or over `.coding-hermes/board/` — finds
-   the row, its commits and its verdict together.
+3. **For rows closed from 2026-12-06 onward, put one marker in the row and
+   repeat it in the closing commit footer**, so a grep can find the trace.
+   The 2026-12-11 census
+   (`python3 .coding-hermes/evidence/h3-docs-2026-12-09-10-23-45/census-markers.py .`)
+   found 779 rows, 756 closed, 70 marked in the row, 77 marked on either
+   surface, 679 on neither, 291 with a completion event, 465 without, and 36
+   event types (full output above); historical coverage is not universal.
 
 A claimed verdict must stay bound: `verdict=<id>` pairs with `commit=<sha>`
 for a commit reachable from the published tip. While a finding is open, the
