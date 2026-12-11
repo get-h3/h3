@@ -1434,3 +1434,28 @@ tasks:
   status: complete
   created_at: '2026-12-11T08:11:41.917873+00:00'
   completed_at: '2026-12-11T08:12:37.785282+00:00'
+- id: RELEASE-H3-016
+  title: Board-header freshness must survive a non-board commit after a board close
+    (release gate make verify)
+  criteria:
+  - "RELEASE-H3-016: board-header freshness window must survive a non-board commit\
+    \ landing after a board close\n\nRELEASE-H3-016 (P1, release gate). `make verify`\
+    \ FAILs on a fresh public clone at a tip where the board header names a commit\
+    \ more than one commit behind: the writer pins last_commit at board-close time,\
+    \ and the NEXT commit touching only non-board paths (routinely .gitreins/tasks.yaml,\
+    \ stamped by `gitreins task complete`) pushes it two commits back, which scripts/check-board-header-consistency.sh\
+    \ check A rejects with \"neither HEAD nor HEAD's parent\".\n\nAcceptance:\n1.\
+    \ `cd /home/kara/get-h3/h3 && make verify-board-header-selftest` exits 0 and ends\
+    \ in ALL PASS, and its arm list includes BOTH a new positive arm (header pinned\
+    \ to a commit followed ONLY by non-board commits -> A PASS / VERIFIED) and a new\
+    \ negative arm (header pinned to a commit followed by a BOARD-touching commit\
+    \ -> FAILED with the PUBLIC-HEAD-VERIFY-FAIL fleet line).\n2. `cd /home/kara/get-h3/h3\
+    \ && make verify` exits 0 and prints \"make verify: ALL PASS \u2014 umbrella repo\
+    \ is self-consistent\".\n3. `cd /home/kara/get-h3/h3 && make verify-board-header`\
+    \ exits 0 at the resulting tip.\n\nFAILIF: any of the three exits non-zero, or\
+    \ the guard selftest gained no arm covering the non-board-only window (a fix that\
+    \ merely widens the window to any ancestor, without the board-touching-commit\
+    \ negative arm, is REJECTED because it would gut the #468 stale-header detection)."
+  status: complete
+  created_at: '2026-12-11T15:20:51.896741+00:00'
+  completed_at: '2026-12-11T15:59:53.168010+00:00'
