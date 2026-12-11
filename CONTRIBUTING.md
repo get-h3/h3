@@ -45,9 +45,12 @@ bash integration/roundtrip/roundtrip.sh --resolve-only
 
 `make verify-roundtrip` is the advertised entry point for code-level
 verification and propagates the script's exit code — a failed round-trip fails
-the make target. It requires `go`, `node` and `npx` on `PATH` (the TypeScript
-phase runs through `npx tsx`), and — when the sibling SDKs are not already on
-disk — `git` plus network access to fetch the pinned revisions.
+the make target. It requires `go`, `node`, `npx` (the TypeScript phase runs
+through `npx tsx`) and `uv` on `PATH`; without `uv`, it falls back to
+`python3 -m venv`, which needs python3-venv (on Debian/Ubuntu, install
+`python3.13-venv` or the package matching your local `python3`). When the sibling
+SDKs are not already on disk, it also needs `git` and network access to fetch
+the pinned revisions.
 
 Everything runs inside the workspace, not in your checkout:
 
