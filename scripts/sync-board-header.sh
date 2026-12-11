@@ -41,9 +41,11 @@
 #   3. git commit the board      <- the commit that carries the synced header
 # The header then names the commit the board was written against, which is the
 # board commit's parent. That is the strongest state that can exist: a commit
-# cannot contain its own hash, so the guard's contract is "last_commit is HEAD
-# or HEAD's parent". Syncing AFTER the commit instead leaves an uncommitted
-# header edit, which the guard's check D FAILs on until it is committed — so if
+# cannot contain its own hash, so the committed board.jsonl names the commit's
+# own parent — the header re-pin shape the guard's RELEASE-H3-016 staleness
+# rule treats as self-consistent (non-board commits after it do not stale it).
+# Syncing AFTER the commit instead leaves an uncommitted header edit, which
+# the guard's check D FAILs on until it is committed — so if
 # a tick has to commit again after the board commit, re-run this script and
 # include the header in that commit.
 #
@@ -167,7 +169,8 @@ else
 fi
 
 # ---- 5. idempotency: nothing to re-pin, nothing to write --------------------
-# The guard reads last_commit = HEAD or HEAD's parent as fresh; this writer
+# The guard's RELEASE-H3-016 staleness rule reads last_commit as fresh when no
+# board path changed after it without a re-pin; this writer
 # re-pins to HEAD. Either way, if the two reconcilable fields already agree and
 # a timestamp exists, the run is a no-op (so the UTC stamp marks a real re-pin,
 # not the clock).

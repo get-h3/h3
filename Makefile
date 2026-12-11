@@ -85,8 +85,12 @@
 #                       #459 ticks_idle and #463 cooldown_s, where a Tier-2 judge
 #                       had to catch the foreman reading the STALE HEADER instead
 #                       of config). This check makes it catchable without a judge:
-#                       last_commit must be HEAD or HEAD's parent (the two-phase
-#                       sync runs at most one commit ago), ticks_total must not
+#                       last_commit must be stale-free — no board path may change
+#                       after it without a header re-pin (non-board commits such
+#                       as the automated .gitreins/tasks.yaml stamp do NOT stale
+#                       it; a board-touching commit is tolerated only when it
+#                       carries its own re-pin — RELEASE-H3-016). Beyond that,
+#                       ticks_total must not
 #                       trail the highest tick the event log records, every tick
 #                       in the recent window must have an event, and the working
 #                       header must equal the committed one. Tick numbers are read

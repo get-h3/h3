@@ -20,12 +20,26 @@
 #
 # This guard makes both classes catchable with the data already in the repo:
 #
-#   A. last_commit must name the commit the header is being written against:
-#      it must resolve to a commit reachable from HEAD, and it must be HEAD or
-#      HEAD's parent. The board's write convention is a two-phase sync (tick
-#      commit, then a follow-up that pins last_commit to the pushed commit), so
-#      "the sync ran at most one commit ago" is exactly the invariant. A stale
-#      value fails here and names how far it drifted.
+#   A. last_commit must name the board state the header was written against:
+#      it must resolve to a commit reachable from HEAD, and HEAD's history
+#      since it must contain NO board change the header does not reflect.
+#
+#      RELEASE-H3-016 (2026-12-11): the old bound — last_commit must be HEAD
+#      or HEAD's parent — was a one-commit window this repo falls out of
+#      routinely, because `gitreins task complete` stamps .gitreins/tasks.yaml
+#      as its own commit right after a board close, and that commit does not
+#      pass through the close hook. The rule is now STALENESS, not recency.
+#      Board path set: exactly the three files the close hook itself treats as
+#      board files — .coding-hermes/board/{board,events,tasks}.jsonl. A commit
+#      after the pin is tolerated when it touches none of them; a
+#      board-touching commit is tolerated when it carries its own header
+#      re-pin (its committed board.jsonl names the commit's own parent — the
+#      shape the close hook produces, since a commit cannot contain its own
+#      hash). A board change with no re-pin behind it is the writer defect and
+#      still fails here, naming how far it drifted. An A PASS through the
+#      tolerated path says so explicitly ("behind HEAD only by non-board
+#      commits ..."), so an operator can tell a fresh pin from a tolerated
+#      one.
 #
 #      QA-H3-18 — the two provenance contexts of A. A FULL clone's history is
 #      provenance: if the header's hash does not resolve there, the value is
@@ -35,7 +49,8 @@
 #      verdict for that case is a DEGRADED UNVERIFIED (exit 0, with a
 #      greppable PUBLIC-HEAD-VERIFY-UNVERIFIED line), never a silent PASS and
 #      never the stale-board FAILED, while B/C/D still run. A resolvable value
-#      is judged strictly in BOTH contexts: HEAD or HEAD's parent, or A fails.
+#      is judged strictly in BOTH contexts: the RELEASE-H3-016 staleness rule,
+#      or A fails.
 #
 #      QA-H3-21 — the same provenance absence with a DIFFERENT fingerprint, the
 #      one the shallow probe cannot see. The bunker FROZEN sync builds its copy
@@ -77,8 +92,9 @@
 #      had, whatever its local commit count is. So shallow/grafted, fewer than
 #      two commits, OR an unanchored history (no refs/remotes/*) is
 #      provenance-unavailable -> degrade. A RESOLVABLE value is still judged
-#      strictly in EVERY context (HEAD or HEAD's parent, else the behind FAIL
-#      and its fleet alert), and that is the class every measured recurrence of
+#      strictly in EVERY context (the RELEASE-H3-016 staleness rule, else the
+#      behind FAIL and its fleet alert), and that is the class every measured
+#      recurrence of
 #      the writer defect belongs to, so the degrade cannot hide a stale header.
 #
 #      PRECEDENCE (QA-H3-21, measured): the degraded verdict is taken ONLY when
@@ -115,8 +131,9 @@
 # verdict.
 #
 # WHAT THIS DOES NOT DO: it cannot verify that last_commit names the CORRECT
-# pushed commit (only that it names a commit from the current or immediately
-# preceding commit) — a fresh-but-wrong hash still passes. It is a staleness and
+# pushed commit (only that no board change after it went un-pinned, and that
+# the value resolves in adjudicable history) — a fresh-but-wrong hash still
+# passes. It is a staleness and
 # hole guard, not a provenance proof. Say so when reporting it (QA-H3-1: a guard
 # must not read as broader than it is).
 #
@@ -219,6 +236,12 @@ SKIP=${H3_BOARD_HEADER_SKIP:-}
 RECENT=${H3_BOARD_HEADER_RECENT:-12}
 
 NAME=check-board-header-consistency
+
+# RELEASE-H3-016: the BOARD path set for check A's staleness rule — exactly the
+# three files the close hook itself treats as board files
+# (scripts/pre-commit-board-close.sh). A commit touching any of them after the
+# header's pin must carry its own header re-pin, or the header is stale.
+H3_BOARD_PATH_RE='^\.coding-hermes/board/(board|events|tasks)\.jsonl$'
 
 # UNVERIFIED is a first-class outcome, not a pass (QA-H3-1): it prints why and
 # exits 0 so `make verify` stays runnable on a bare clone without jq/git state.
@@ -418,15 +441,53 @@ else
         fail "A: last_commit '$LAST_COMMIT' is not an ancestor of HEAD (it names a commit this branch does not contain)"
     else
         H_HEAD=$(git -C "$ROOT" rev-parse HEAD)
-        H_PARENT=$(git -C "$ROOT" rev-parse --verify --quiet 'HEAD^' 2>/dev/null || echo '')
         V_FULL=$(git -C "$ROOT" rev-parse "$LAST_COMMIT^{commit}")
         if [ "$V_FULL" = "$H_HEAD" ]; then
             echo "$NAME: A PASS — last_commit $LAST_COMMIT is HEAD ($(git -C "$ROOT" log -1 --format=%h -s))"
-        elif [ -n "$H_PARENT" ] && [ "$V_FULL" = "$H_PARENT" ]; then
-            echo "$NAME: A PASS — last_commit $LAST_COMMIT is HEAD's parent (the two-phase sync ran one commit ago, the documented state)"
         else
-            SINCE=$(git -C "$ROOT" rev-list --count "$V_FULL"..HEAD 2>/dev/null || echo '?')
-            fail_behind "A: last_commit '$LAST_COMMIT' is neither HEAD nor HEAD's parent — it is $SINCE commit(s) behind the board it claims to describe; the header write-back did not run in the board-writing closeout (run 'make board-close' before the board commit; the writer is scripts/sync-board-header.sh)"
+            # RELEASE-H3-016: A measures STALENESS, not a one-commit window.
+            # Walk every commit between the pin and HEAD. A commit that touches
+            # no board path (H3_BOARD_PATH_RE — the three files the close hook
+            # itself treats as board files) cannot stale the header; this is
+            # the routine shape of a `gitreins task complete` stamp commit,
+            # which does not pass through the close hook. A board-touching
+            # commit is tolerated only when it carries its own header re-pin —
+            # its committed board.jsonl must name the commit's own parent,
+            # which is exactly the shape the close hook produces (a commit
+            # cannot contain its own hash, so the sync pins the parent it was
+            # staged against). Any board change NOT accompanied by a re-pin is
+            # the writer defect and keeps the existing behind FAIL + fleet
+            # alert, verbatim — the alert recipe greps PUBLIC-HEAD-VERIFY-FAIL.
+            SINCE=$(git -C "$ROOT" rev-list --count "$V_FULL..HEAD" 2>/dev/null || echo '?')
+            A_STALE=0
+            A_REPIN=
+            A_LAST_BOARD=
+            for A_C in $(git -C "$ROOT" rev-list "$V_FULL..HEAD" 2>/dev/null); do
+                if git -C "$ROOT" diff-tree -m -r --no-commit-id --name-only "$A_C" 2>/dev/null |
+                        grep -Eq "$H3_BOARD_PATH_RE"; then
+                    A_LAST_BOARD=$A_C
+                    A_C_PIN=$(git -C "$ROOT" show "$A_C:.coding-hermes/board/board.jsonl" 2>/dev/null |
+                        jq -r 'if (.last_commit|type) == "string" then .last_commit else empty end' 2>/dev/null || true)
+                    A_C_PIN_OK=''
+                    if [ -n "$A_C_PIN" ]; then
+                        A_C_PIN_OK=$(git -C "$ROOT" rev-parse --verify --quiet "${A_C_PIN}^{commit}" 2>/dev/null || true)
+                    fi
+                    A_C_PARENT=$(git -C "$ROOT" rev-parse --verify --quiet "${A_C}^" 2>/dev/null || true)
+                    if [ -n "$A_C_PIN_OK" ] && [ "$A_C_PIN_OK" = "$A_C_PARENT" ]; then
+                        A_REPIN=$A_C
+                    else
+                        A_STALE=1
+                        break
+                    fi
+                fi
+            done
+            if [ "$A_STALE" -eq 1 ]; then
+                fail_behind "A: last_commit '$LAST_COMMIT' is neither HEAD nor HEAD's parent — it is $SINCE commit(s) behind the board it claims to describe; the header write-back did not run in the board-writing closeout (run 'make board-close' before the board commit; the writer is scripts/sync-board-header.sh)"
+            elif [ -n "$A_REPIN" ]; then
+                echo "$NAME: A PASS — last_commit $LAST_COMMIT is behind HEAD only by non-board commits and self-re-pinning board commits ($SINCE commit(s) since; last board change: $(git -C "$ROOT" log -1 --format=%h -s "$A_LAST_BOARD"), which re-pinned the header to its own parent)"
+            else
+                echo "$NAME: A PASS — last_commit $LAST_COMMIT is behind HEAD only by non-board commits ($SINCE since; no board file changed in between)"
+            fi
         fi
     fi
 fi

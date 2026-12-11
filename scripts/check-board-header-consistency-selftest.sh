@@ -107,6 +107,22 @@ FAKE_GRANDPARENT=$(git -C "$FAKE" rev-parse HEAD~2)
 # faithful whatever git's init.defaultBranch is here and on CI.
 git -C "$FAKE" update-ref "refs/remotes/origin/$(git -C "$FAKE" rev-parse --abbrev-ref HEAD)" "$FAKE_HEAD"
 
+# RELEASE-H3-016 fixture: a repo whose history contains a BOARD-TOUCHING
+# commit, so the staleness rule (a board change after the pin must carry its
+# own header re-pin) is exercised for real. fb1 is the pin target; fb2 appends
+# to the board's event log WITHOUT re-pinning the header (the writer defect —
+# no board.jsonl in its tree at all); fb3 is non-board. Anchored like FAKE.
+FAKE_B=$WORK/fake-repo-board
+mkdir -p "$FAKE_B/.coding-hermes/board"
+git -C "$FAKE_B" init -q
+git -C "$FAKE_B" -c user.email=t@t -c user.name=t commit -q --allow-empty -m fb-one
+printf '{"id": 1, "tick_number": 1}\n' > "$FAKE_B/.coding-hermes/board/events.jsonl"
+git -C "$FAKE_B" -c user.email=t@t -c user.name=t add -A
+git -C "$FAKE_B" -c user.email=t@t -c user.name=t commit -q -m fb-board-write
+git -C "$FAKE_B" -c user.email=t@t -c user.name=t commit -q --allow-empty -m fb-three
+FAKE_B_ROOT=$(git -C "$FAKE_B" rev-parse HEAD~2)
+git -C "$FAKE_B" update-ref "refs/remotes/origin/$(git -C "$FAKE_B" rev-parse --abbrev-ref HEAD)" "$(git -C "$FAKE_B" rev-parse HEAD)"
+
 # ---- fixture builders --------------------------------------------------------
 # board_fixture <dir> <ticks_total> <last_commit> <max_event_tick> [<tick_with_no_event>]
 # Events are written for every tick 1..max_event_tick except the named gap, so
@@ -137,14 +153,18 @@ case_run "last_commit == HEAD's parent (post-push sync one commit ago) -> PASS" 
 
 # ---- 3. A: STALE last_commit — the tick #468 drift, the finding of record ----
 # A reachable-but-older commit is the exact measured failure: 5c1d5f4 was
-# reachable from HEAD and three commits behind, so "is it an ancestor" alone
-# would have PASSED it. This case pins the freshness bound.
+# reachable from HEAD and three commits behind. Under the RELEASE-H3-016
+# staleness rule the pin targets FAKE_B_ROOT and the drift is a BOARD change
+# (fb2 appends to events.jsonl) with NO header re-pin behind it — that is the
+# class the bound must keep catching, not mere commit distance. This case pins
+# the freshness bound AND the fleet alert, both directions of the new rule.
 B3c=$WORK/b3c
 mkdir -p "$B3c"
-printf '{"ticks_total": 10, "ticks_idle": 0, "last_commit": "%s"}\n' "$FAKE_GRANDPARENT" > "$B3c/board.jsonl"
+printf '{"ticks_total": 10, "ticks_idle": 0, "last_commit": "%s"}\n' "$FAKE_B_ROOT" > "$B3c/board.jsonl"
 : > "$B3c/events.jsonl"
 i=0; while [ "$i" -lt 10 ]; do i=$((i+1)); printf '{"id": %s, "tick_number": %s}\n' "$i" "$i" >> "$B3c/events.jsonl"; done
-case_run "reachable but 2 commits behind (the #468 stale-header drift) -> FAILED" 1 "behind the board it claims to describe" "$B3c"
+case_run "reachable but 2 commits behind (the #468 stale-header drift) -> FAILED" 1 "behind the board it claims to describe" "$B3c" H3_BOARD_HEADER_ROOT="$FAKE_B"
+case_run "RELEASE-H3-016 negative: a board-path write after the pin with no header re-pin -> the fleet alert fires" 1 "PUBLIC-HEAD-VERIFY-FAIL" "$B3c" H3_BOARD_HEADER_ROOT="$FAKE_B"
 
 B3=$WORK/b3
 board_fixture "$B3" 10 0000000 10
@@ -155,6 +175,44 @@ mkdir -p "$B3b"
 printf '{"ticks_total": 10, "ticks_idle": 0, "last_commit": "%s"}\n' "$(printf 'a%.0s' $(seq 40))" > "$B3b/board.jsonl"
 printf '{"id": 1, "tick_number": 10}\n' > "$B3b/events.jsonl"
 case_run "well-formed but unknown last_commit -> FAILED" 1 "does not resolve to a commit" "$B3b"
+
+# ---- 3b. RELEASE-H3-016 POSITIVE: non-board commits after a board close do ---
+# NOT stale the header. The row's measured trigger: a board close pins the
+# header (the committed board.jsonl names the commit's own parent — a commit
+# cannot contain its own hash), and the NEXT commit touches ONLY
+# .gitreins/tasks.yaml (the automated gitreins task-complete stamp, which does
+# not pass through the close hook). The old HEAD-or-parent window went red on
+# exactly this shape; the new staleness rule must keep it green, and the A PASS
+# must NAME the tolerated state so an operator can tell it from a fresh pin.
+FG=$WORK/release-h3-016-positive
+mkdir -p "$FG/.coding-hermes/board" "$FG/.gitreins"
+git -C "$FG" init -q
+git -C "$FG" -c user.email=t@t -c user.name=t commit -q --allow-empty -m fg-root
+FG_ROOT=$(git -C "$FG" rev-parse HEAD)
+# the board-writing commit: events + a header pinned to fg-root (the parent —
+# what the close-hook sync can actually write). Full hash, so the resolution
+# step is exercised verbatim.
+printf '{"project": "FAKE", "namespace": "fake", "version": 2, "last_tick": "2026-01-01 00:00:00", "ticks_total": 3, "ticks_idle": 0, "cooldown_s": 43200, "last_commit": "%s", "updated_at": "2026-01-01 00:00:00"}\n' "$FG_ROOT" > "$FG/.coding-hermes/board/board.jsonl"
+printf '{"id": 1, "tick_number": 1}\n{"id": 2, "tick_number": 2}\n{"id": 3, "tick_number": 3}\n' > "$FG/.coding-hermes/board/events.jsonl"
+git -C "$FG" -c user.email=t@t -c user.name=t add -A
+git -C "$FG" -c user.email=t@t -c user.name=t commit -q -m fg-board-close
+# followed ONLY by non-board commits — one of them the gitreins stamp.
+printf 'stamps\n' > "$FG/.gitreins/tasks.yaml"
+git -C "$FG" -c user.email=t@t -c user.name=t add .gitreins
+git -C "$FG" -c user.email=t@t -c user.name=t commit -q -m "gitreins: tasks.yaml completion stamps"
+printf 'note\n' > "$FG/docs-note.txt"
+git -C "$FG" -c user.email=t@t -c user.name=t add -A
+git -C "$FG" -c user.email=t@t -c user.name=t commit -q -m docs-note
+git -C "$FG" update-ref "refs/remotes/origin/$(git -C "$FG" rev-parse --abbrev-ref HEAD)" "$(git -C "$FG" rev-parse HEAD)"
+# Fixture sanity — the shape is the point: the pin is an ancestor exactly 3
+# commits back, and nothing after the board commit touches a board path.
+expect_sub "RELEASE-H3-016 fixture: pin resolves and is 3 commits behind HEAD" \
+    "behind=$(git -C "$FG" rev-list --count "$FG_ROOT..HEAD")" "behind=3"
+expect_sub "RELEASE-H3-016 fixture: no non-board rule violation — only the board commit touches board paths" \
+    "$(git -C "$FG" log --format=%H -- .coding-hermes/board/board.jsonl .coding-hermes/board/events.jsonl .coding-hermes/board/tasks.jsonl | wc -l | tr -d ' ')" "1"
+case_run "RELEASE-H3-016 positive: board close then .gitreins/docs-only commits -> VERIFIED" 0 "VERDICT: VERIFIED" ".coding-hermes/board" H3_BOARD_HEADER_ROOT="$FG"
+case_run "RELEASE-H3-016 positive: the A PASS names the tolerated state" 0 "A PASS — last_commit" ".coding-hermes/board" H3_BOARD_HEADER_ROOT="$FG"
+case_run "RELEASE-H3-016 positive: the A PASS wording names non-board-only drift" 0 "behind HEAD only by non-board commits" ".coding-hermes/board" H3_BOARD_HEADER_ROOT="$FG"
 
 # ---- 4. B: ticks_total behind the event log --------------------------------
 B4=$WORK/b4
