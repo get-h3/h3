@@ -656,7 +656,8 @@ Each SDK's `sync-protocol.yml` runs its sync/regenerate job, then a
 (`workflow_call` — no secrets or PAT required). The h3 workflow itself can
 also be run manually via `workflow_dispatch`, or directly dispatched with
 `repository_dispatch` types `[protocol-updated]`. On `push`/`pull_request`
-it fires only for in-repo changes under `integration/roundtrip/**`.
+it fires only for in-repo changes matching `integration/roundtrip/**` or
+`.github/workflows/roundtrip.yml`.
 
 **Removed `../` path limitation.** The h3 round-trip workflow previously
 listed `../` path filters (`../sdk-go/protocol/**`,

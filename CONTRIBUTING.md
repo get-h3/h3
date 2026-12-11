@@ -117,11 +117,12 @@ safe on a fresh clone, while `make board-close` writes line 1 of
 `make board-close` before the board commit so the published header names the
 commit it belongs to and fresh clones stay green.
 
-### Why CI only runs this on `integration/roundtrip/**`
+### Why CI path-filters the round-trip
 
-`.github/workflows/roundtrip.yml` is path-filtered to `integration/roundtrip/**`
-on purpose: the round-trip runs real Go/Node/Python toolchains, so it is gated to
-pushes that actually change it rather than run on every docs edit. The workflow
+`.github/workflows/roundtrip.yml` filters both `push` and `pull_request` to
+`integration/roundtrip/**` and `.github/workflows/roundtrip.yml` on purpose: the
+round-trip runs real Go/Node/Python toolchains, so it is gated to changes to the
+suite or its workflow rather than run on every docs edit. The workflow
 has two jobs: `roundtrip` (sibling SDK checkouts laid out explicitly, plus
 `make verify-roundtrip-selftest`) and `fresh-clone` (checks out **only** `h3`
 and runs `make verify-roundtrip`, which fetches the pinned siblings — the shape a
@@ -184,8 +185,8 @@ Rejected tokens (case-insensitive): `[skip ci]`, `[ci skip]`, `[no ci]`,
 
 A board-only commit (`.coding-hermes/`) produces no workflow run because the
 workflows filter on paths — `docs/**`, `specs/**`, `scripts/**`, `**.md` for
-pages.yml; `integration/roundtrip/**` for roundtrip.yml. That is by design, not a
-bug. To keep a workflow from running, use its paths filter; never a message token.
+pages.yml; `integration/roundtrip/**` and `.github/workflows/roundtrip.yml` for
+roundtrip.yml `push` and `pull_request` events. That is by design, not a bug. To keep a workflow from running, use its paths filter; never a message token.
 
 Check the message locally before you commit:
 
